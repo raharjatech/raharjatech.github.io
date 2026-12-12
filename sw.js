@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dira-pos-v3.7-allinone';
+const CACHE_NAME = 'dira-pos-v3.8-pastel-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './dira-icon-192.png', './dira-icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -6,7 +6,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('dira-pos-v') && k !== CACHE_NAME).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 self.addEventListener('fetch', (e) => {
