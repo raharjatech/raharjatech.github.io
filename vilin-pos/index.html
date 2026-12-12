@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vilin Skincare Lembang — Demo Dira POS Klinik</title>
-<meta name="description" content="Demo kasir klinik Dira POS untuk Vilin Skincare Lembang oleh Raharja Tech. Harga contoh untuk demo.">
+<meta name="description" content="Demo kasir klinik Dira POS untuk Vilin Skincare Lembang oleh Raharja Tech. Price list asli Vilin Skincare.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -250,7 +250,7 @@ footer b{color:var(--ink-70)}
     <section aria-label="Katalog treatment">
       <div class="notice">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <span><b>Harga contoh untuk demo</b> — diganti sesuai price list klinik. Nama dokter &amp; terapis juga tinggal disesuaikan.</span>
+        <span><b>Price list asli Vilin Skincare</b> — 53 treatment dari daftar harga klinik. Nama dokter &amp; terapis tinggal disesuaikan.</span>
       </div>
 
       <div class="toolbar">
@@ -324,7 +324,7 @@ footer b{color:var(--ink-70)}
 
 <footer>
   <span><b>Demo Dira POS · Raharja Tech</b> &nbsp;untuk Vilin Skincare Lembang</span>
-  <span>Data demo tersimpan di browser ini saja · Harga contoh, bukan price list klinik</span>
+  <span>Data demo tersimpan di browser ini saja · Harga sesuai price list klinik</span>
 </footer>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Struk transaksi">
@@ -341,13 +341,20 @@ footer b{color:var(--ink-70)}
 
 <script>
 "use strict";
-/* Harga di bawah ini CONTOH untuk demo, bukan price list Vilin. */
+/* Price list asli Vilin Skincare (dikirim 2026-12-12). RF Body hanya sekali: RF Body 1x di Slimming. */
 const CATS = [
-  {id:"semua",  name:"Semua"},
-  {id:"facial", name:"Facial & Peeling", tint:"#f7e9eb", fg:"#8f4c5d"},
-  {id:"laser",  name:"Laser & IPL",      tint:"#e6eef6", fg:"#466e92"},
-  {id:"rf",     name:"RF & Whitening",   tint:"#f3ecdf", fg:"#85663a"},
-  {id:"produk", name:"Produk",           tint:"#e8f0e9", fg:"#47705a"}
+  {id:"semua", name:"Semua"},
+  {id:"facial", name:"Facial", tint:"#f7e9eb", fg:"#8f4c5d"},
+  {id:"beauty", name:"Beauty", tint:"#e6eef6", fg:"#466e92"},
+  {id:"cauter", name:"Cauter", tint:"#f3ecdf", fg:"#85663a"},
+  {id:"rf", name:"RF", tint:"#e8f0e9", fg:"#47705a"},
+  {id:"peeling", name:"Peeling", tint:"#f7e9eb", fg:"#8f4c5d"},
+  {id:"scar", name:"Scar", tint:"#e6eef6", fg:"#466e92"},
+  {id:"glowskin", name:"Glowskin", tint:"#f3ecdf", fg:"#85663a"},
+  {id:"slimming", name:"Slimming", tint:"#e8f0e9", fg:"#47705a"},
+  {id:"prp", name:"PRP & Filler", tint:"#f7e9eb", fg:"#8f4c5d"},
+  {id:"thread", name:"Thread & Botox", tint:"#e6eef6", fg:"#466e92"},
+  {id:"body", name:"Bokong & Miss V", tint:"#f3ecdf", fg:"#85663a"}
 ];
 const ICONS = {
   facial:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.5-1.6-7-5-7-9.5V6c2.8 0 5.2 1 7 2.6C13.8 7 16.2 6 19 6v5.5c0 4.5-2.5 7.9-7 9.5Z"/><path d="M12 21V9"/></svg>',
@@ -355,20 +362,61 @@ const ICONS = {
   rf:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5 0 2.5-6 5-6s2.5 12 5 12 2.5-12 5-12 2.5 6 3 6"/></svg>',
   produk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v3.2L7.5 9v10a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V9L14 6.2V3"/><path d="M7.5 13h9"/></svg>'
 };
+Object.assign(ICONS,{cauter:ICONS.laser,peeling:ICONS.facial,scar:ICONS.facial,glowskin:ICONS.rf,slimming:ICONS.rf,prp:ICONS.produk,thread:ICONS.laser,body:ICONS.facial,beauty:ICONS.facial});
 const ITEMS = [
-  {id:"konsul", cat:"facial", name:"Konsultasi Dokter",        dur:"15 menit", price:50000},
-  {id:"fcol",   cat:"facial", name:"Facial Collagen",          dur:"60 menit", price:175000},
-  {id:"fglow",  cat:"facial", name:"Facial Glow",              dur:"60 menit", price:200000},
-  {id:"peel",   cat:"facial", name:"Peeling Acne",             dur:"45 menit", price:250000},
-  {id:"laser",  cat:"laser",  name:"Laser Flek",               dur:"45 menit", price:350000},
-  {id:"iplk",   cat:"laser",  name:"IPL Hair Removal Ketiak",  dur:"20 menit", price:150000},
-  {id:"iplkt",  cat:"laser",  name:"IPL Kaki / Tangan",        dur:"40 menit", price:250000},
-  {id:"rfw",    cat:"rf",     name:"RF Wajah",                 dur:"45 menit", price:300000},
-  {id:"rfd",    cat:"rf",     name:"RF Double Chin",           dur:"30 menit", price:250000},
-  {id:"white",  cat:"rf",     name:"Whitening Treatment",      dur:"60 menit", price:275000},
-  {id:"sun",    cat:"produk", name:"Sunscreen",                dur:"Produk klinik", price:85000},
-  {id:"wash",   cat:"produk", name:"Facial Wash",              dur:"Produk klinik", price:65000},
-  {id:"serum",  cat:"produk", name:"Serum Wajah",              dur:"Produk klinik", price:145000}
+  {id:"i1", cat:"facial", name:"Facial Whitening", dur:"Price list Vilin", price:100000},
+  {id:"i2", cat:"facial", name:"Facial Acne", dur:"Price list Vilin", price:100000},
+  {id:"i3", cat:"facial", name:"Facial Collagen", dur:"Price list Vilin", price:150000},
+  {id:"i4", cat:"facial", name:"Facial Glowing", dur:"Price list Vilin", price:150000},
+  {id:"i5", cat:"beauty", name:"Microdermabrasi", dur:"Price list Vilin", price:200000},
+  {id:"i6", cat:"beauty", name:"Chemical Peeling", dur:"Price list Vilin", price:200000},
+  {id:"i7", cat:"beauty", name:"BB Glow 1x", dur:"Price list Vilin", price:250000},
+  {id:"i8", cat:"beauty", name:"BB Glow 3x", dur:"Price list Vilin", price:650000},
+  {id:"i9", cat:"beauty", name:"Nano and Cool", dur:"Price list Vilin", price:300000},
+  {id:"i10", cat:"beauty", name:"Laser (all)", dur:"Price list Vilin", price:300000},
+  {id:"i11", cat:"beauty", name:"IPL Hair Removal", dur:"Price list Vilin", price:300000},
+  {id:"i12", cat:"beauty", name:"Hydra Facial", dur:"Price list Vilin", price:150000},
+  {id:"i13", cat:"cauter", name:"Cauter Small", dur:"Price list Vilin", price:150000},
+  {id:"i14", cat:"cauter", name:"Cauter Medium", dur:"Price list Vilin", price:250000},
+  {id:"i15", cat:"cauter", name:"Cauter Large", dur:"Price list Vilin", price:350000},
+  {id:"i16", cat:"cauter", name:"Cauter Extra Large", dur:"Price list Vilin", price:500000},
+  {id:"i17", cat:"rf", name:"RF Eye 1x", dur:"Price list Vilin", price:150000},
+  {id:"i18", cat:"rf", name:"RF Eye 5x", dur:"Price list Vilin", price:625000},
+  {id:"i19", cat:"rf", name:"RF Face 1x", dur:"Price list Vilin", price:250000},
+  {id:"i20", cat:"rf", name:"RF Face 5x", dur:"Price list Vilin", price:1000000},
+  {id:"i21", cat:"rf", name:"RF Double Chin", dur:"Price list Vilin", price:250000},
+  {id:"i22", cat:"peeling", name:"Peeling Tangan", dur:"Price list Vilin", price:500000},
+  {id:"i23", cat:"peeling", name:"Peeling Kaki", dur:"Price list Vilin", price:500000},
+  {id:"i24", cat:"peeling", name:"Peeling Badan", dur:"Price list Vilin", price:700000},
+  {id:"i25", cat:"peeling", name:"Body Peeling Full", dur:"Price list Vilin", price:1500000},
+  {id:"i26", cat:"peeling", name:"Peeling Under Arms", dur:"Price list Vilin", price:300000},
+  {id:"i27", cat:"scar", name:"Roller Scar", dur:"Price list Vilin", price:750000},
+  {id:"i28", cat:"scar", name:"Roller Scar + PRP", dur:"Price list Vilin", price:1500000},
+  {id:"i29", cat:"scar", name:"Paket 3x Derma Puch", dur:"Price list Vilin", price:3500000},
+  {id:"i30", cat:"scar", name:"Subsisi", dur:"Price list Vilin", price:1500000},
+  {id:"i31", cat:"glowskin", name:"Glow Vit C 1x", dur:"Price list Vilin", price:100000},
+  {id:"i32", cat:"glowskin", name:"Glow Vit C 10x", dur:"Price list Vilin", price:750000},
+  {id:"i33", cat:"glowskin", name:"Glowskin Whitening Super 1x", dur:"Price list Vilin", price:500000},
+  {id:"i34", cat:"glowskin", name:"Glowskin Whitening Super 10x", dur:"Price list Vilin", price:3750000},
+  {id:"i35", cat:"slimming", name:"RF Body 1x", dur:"Price list Vilin", price:300000},
+  {id:"i36", cat:"slimming", name:"RF Body 5x", dur:"Price list Vilin", price:1200000},
+  {id:"i37", cat:"slimming", name:"RF Body 10x", dur:"Price list Vilin", price:2700000},
+  {id:"i38", cat:"slimming", name:"Slimming Injection 1x", dur:"Price list Vilin", price:300000},
+  {id:"i39", cat:"slimming", name:"Slimming Injection 5x", dur:"Price list Vilin", price:1200000},
+  {id:"i40", cat:"slimming", name:"Slimming Injection 10x", dur:"Price list Vilin", price:2700000},
+  {id:"i41", cat:"prp", name:"PRP Filler Hidung / Dagu", dur:"Price list Vilin", price:1500000},
+  {id:"i42", cat:"prp", name:"Misko Hidung", dur:"Price list Vilin", price:2500000},
+  {id:"i43", cat:"prp", name:"Filler Bibir", dur:"Price list Vilin", price:1500000},
+  {id:"i44", cat:"prp", name:"Paket PRP Face", dur:"3x PR · 5x RF Face · free 2 collagen mask", price:5000000},
+  {id:"i45", cat:"thread", name:"Thread Lift Rahang", dur:"Price list Vilin", price:1000000},
+  {id:"i46", cat:"thread", name:"Thread Lift Mata", dur:"Price list Vilin", price:1500000},
+  {id:"i47", cat:"thread", name:"Thread Lift Pipi", dur:"Price list Vilin", price:3000000},
+  {id:"i48", cat:"thread", name:"Thread Lift Full Face", dur:"Price list Vilin", price:5000000},
+  {id:"i49", cat:"thread", name:"Botox 1 titik", dur:"Price list Vilin", price:250000},
+  {id:"i50", cat:"body", name:"Pembesar Bokong 1x", dur:"Price list Vilin", price:250000},
+  {id:"i51", cat:"body", name:"Pembesar Bokong 10x", dur:"Price list Vilin", price:2000000},
+  {id:"i52", cat:"body", name:"Pengencangan Miss V 1x", dur:"Price list Vilin", price:250000},
+  {id:"i53", cat:"body", name:"Pengencangan Miss V 10x", dur:"Price list Vilin", price:2000000}
 ];
 const PAYMENTS = [
   {id:"Tunai",    icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>'},
@@ -422,7 +470,7 @@ function renderGrid(){
       '<span class="icon" style="background:' + c.tint + ';color:' + c.fg + '">' + ICONS[i.cat] + '</span>' +
       '<span class="cat">' + c.name + '</span>' +
       '<h3>' + i.name + '</h3>' +
-      '<span class="dur">' + (i.cat === "produk" ? "" : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>') + i.dur + '</span>' +
+      '<span class="dur">' + (i.dur.indexOf("menit")<0 ? "" : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>') + i.dur + '</span>' +
       '<span class="foot"><span class="price"><small>Rp</small>' + i.price.toLocaleString("id-ID") + '</span>' +
       '<span class="add"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span>';
     b.onclick = () => { cart[i.id] = (cart[i.id] || 0) + 1; render(); };
@@ -549,7 +597,7 @@ $("checkoutBtn").onclick = () => {
     '<div class="r-row" style="margin-top:8px"><span>Bayar · ' + pay + '</span><span class="num">' + rp(paid) + '</span></div>' +
     (pay === "Tunai" ? '<div class="r-row"><span>Kembalian</span><span class="num">' + rp(Math.max(0, paid - total)) + '</span></div>' : "") +
     '<div class="thanks"><div class="serif">Terima kasih sudah perawatan di Vilin.</div>' +
-    '<p>Senin–Sabtu 08.00–17.00 WIB · @vilinskincarelembang<br>Struk demo Dira POS · Raharja Tech — harga contoh</p></div>';
+    '<p>Senin–Sabtu 08.00–17.00 WIB · @vilinskincarelembang<br>Struk demo Dira POS · Raharja Tech</p></div>';
 
   day.trx += 1; day.omzet += total; saveDay(day);
   cart = {}; discount = 0; setCash(0); $("cust").value = "";
