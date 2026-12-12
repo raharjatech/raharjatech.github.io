@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vilin Skincare Lembang — Demo Dira POS Klinik</title>
+<meta name="description" content="Demo kasir klinik Dira POS untuk Vilin Skincare Lembang oleh Raharja Tech. Harga contoh untuk demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d2733; --ink-70:rgba(29,39,51,.70); --ink-52:rgba(29,39,51,.52);
+  --rose:#c47b8a; --rose-deep:#a85d6e; --rose-dark:#8f4c5d;
+  --sky:#7fa8c9; --cream:#f7f3ee; --paper:#fffdfb;
+  --line:#e9ddd6; --line-soft:#f0e6df;
+  --shadow:0 18px 40px -18px rgba(29,39,51,.18);
+  --shadow-sm:0 6px 18px -10px rgba(29,39,51,.18);
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Inter",system-ui,sans-serif;color:var(--ink);background:var(--cream);
+  background-image:
+    radial-gradient(720px 420px at 8% -8%, rgba(127,168,201,.20), transparent 65%),
+    radial-gradient(760px 460px at 96% -6%, rgba(196,123,138,.20), transparent 65%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-size:15px;line-height:1.5;
+}
+.serif{font-family:"Playfair Display",Georgia,serif}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid rgba(168,93,110,.55);outline-offset:2px}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--rose-deep)}
+.label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-52);margin:0 0 7px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:30;background:rgba(255,253,251,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
+.bar{max-width:1280px;margin:auto;padding:0 24px;height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.monogram{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:var(--ink);color:#e8cfa0;display:grid;place-items:center;font-family:"Playfair Display",serif;font-size:21px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(232,207,160,.45)}
+.brand h1{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;letter-spacing:.045em;line-height:1.1;white-space:nowrap}
+.brand h1 .rose{color:var(--rose-deep)}
+.brand .town{font-size:9.5px;font-weight:600;letter-spacing:.34em;color:var(--ink-52);margin-top:2px}
+.bar-right{display:flex;align-items:center;gap:12px}
+.open-pill{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink-70);background:#fff;border:1px solid var(--line);padding:7px 13px;border-radius:999px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#4c9a6c;box-shadow:0 0 0 3px rgba(76,154,108,.18)}
+.demo-pill{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,var(--rose),var(--rose-deep));padding:8px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow-sm)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1280px;margin:auto;padding:30px 24px 26px}
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.title-row h2{font-family:"Playfair Display",serif;font-size:36px;font-weight:700;line-height:1.12;letter-spacing:-.005em;margin-top:6px}
+.title-row h2 em{font-style:normal;color:var(--rose-deep)}
+.title-row .date{color:var(--ink-70);font-size:13.5px;margin-top:7px}
+.stats{display:flex;gap:12px}
+.stat{background:rgba(255,255,255,.82);border:1px solid var(--line-soft);border-radius:16px;padding:13px 18px;min-width:142px;box-shadow:var(--shadow-sm)}
+.stat .k{font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-52)}
+.stat .v{font-size:20px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat .v small{font-size:12px;font-weight:600;color:var(--ink-52)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:24px;align-items:start}
+
+/* ---------- catalogue ---------- */
+.notice{display:flex;gap:10px;align-items:flex-start;background:#fdf6ee;border:1px solid #efdfc9;color:#7a5c33;border-radius:14px;padding:11px 15px;font-size:12.5px;line-height:1.45;margin-bottom:18px}
+.notice svg{flex:0 0 16px;margin-top:1px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{position:relative;flex:1 1 210px;max-width:300px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-52)}
+.search input[type=text]{width:100%;height:44px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 16px 0 42px;font:inherit;font-size:14px;color:var(--ink);box-shadow:var(--shadow-sm)}
+.search input::placeholder{color:var(--ink-52)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.75);font-size:13px;font-weight:600;color:var(--ink-70);transition:all .18s ease}
+.pill:hover{border-color:var(--rose);color:var(--rose-dark)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:var(--shadow-sm)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:14px}
+.card{position:relative;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r);padding:19px 19px 17px;box-shadow:var(--shadow-sm);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;display:flex;flex-direction:column;min-height:178px}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#e3c9cd}
+.card:active{transform:translateY(-1px) scale(.995)}
+.card .icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.card .cat{font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-52)}
+.card h3{font-size:15.5px;font-weight:700;letter-spacing:-.012em;line-height:1.32;margin-top:5px}
+.card .dur{font-size:12.5px;color:var(--ink-52);margin-top:4px;display:flex;align-items:center;gap:5px}
+.card .foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card .price{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.card .price small{font-size:11px;font-weight:700;color:var(--ink-52);letter-spacing:.02em}
+.add{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#f7e9eb;color:var(--rose-dark);display:grid;place-items:center;transition:all .18s ease}
+.card:hover .add{background:var(--rose-deep);color:#fff}
+.count{position:absolute;top:14px;right:14px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--rose-deep);color:#fff;font-size:12.5px;font-weight:800;display:none;place-items:center;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-sm)}
+.card.picked{border-color:#dcb4bb;background:linear-gradient(180deg,#fffdfb,#fdf4f4)}
+.card.picked .count{display:grid}
+.empty-cat{grid-column:1/-1;text-align:center;color:var(--ink-52);padding:44px 20px;background:rgba(255,255,255,.6);border:1px dashed var(--line);border-radius:var(--r);font-size:14px}
+
+/* ---------- transaction panel ---------- */
+.panel{position:sticky;top:92px;background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:22px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.panel-head h2{font-family:"Playfair Display",serif;font-size:25px;font-weight:700;line-height:1.15;margin-top:4px}
+.trx-no{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--rose-dark);background:#f7e9eb;border-radius:999px;padding:6px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.panel-body{padding:20px 24px 24px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.field{margin-bottom:16px}
+input[type=text],select{width:100%;height:46px;border:1px solid var(--line);background:#fbf8f4;border-radius:13px;padding:0 14px;font:inherit;font-size:14px;color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--rose);background:#fff;box-shadow:0 0 0 3px rgba(196,123,138,.16)}
+input::placeholder{color:rgba(29,39,51,.38)}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%231d2733' stroke-opacity='.5' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+
+.cart{border-top:1px solid var(--line-soft);margin-top:2px}
+.cart-empty{text-align:center;padding:26px 12px 22px;color:var(--ink-52)}
+.cart-empty .ring{width:52px;height:52px;margin:0 auto 11px;border-radius:50%;background:#f7e9eb;color:var(--rose-dark);display:grid;place-items:center}
+.cart-empty p{font-size:13.5px;line-height:1.55}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.item h4{font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.item .unit{font-size:12px;color:var(--ink-52);margin-top:2px;font-variant-numeric:tabular-nums}
+.item .sum{font-size:14.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.015em;padding-top:1px}
+.stepper{grid-column:1/-1;display:flex;align-items:center;gap:0;margin-top:2px}
+.stepper .box{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.stepper button{width:32px;height:30px;display:grid;place-items:center;color:var(--rose-dark);transition:background .15s}
+.stepper button:hover{background:#f7e9eb}
+.stepper .q{min-width:30px;text-align:center;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.stepper .rm{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink-52);padding:6px 4px}
+.stepper .rm:hover{color:#b3261e}
+
+.sums{background:#faf5ef;border:1px solid var(--line-soft);border-radius:17px;padding:16px 18px;margin-top:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:13.5px;color:var(--ink-70);padding:3px 0}
+.row .num{font-weight:600;color:var(--ink)}
+.row .minus{color:var(--rose-dark)}
+.disc{display:flex;gap:6px}
+.disc button{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:11.5px;font-weight:700;color:var(--ink-70);font-variant-numeric:tabular-nums;transition:all .15s}
+.disc button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.grand{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;border-top:1px dashed #ddcbc0;margin-top:11px;padding-top:13px}
+.grand .k{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-52)}
+.grand .v{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pay button{height:58px;border:1px solid var(--line);background:#fff;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink-70);transition:all .16s ease}
+.pay button:hover{border-color:var(--rose)}
+.pay button.on{border-color:var(--rose-deep);background:#fdf1f2;color:var(--rose-dark);box-shadow:inset 0 0 0 1px var(--rose-deep)}
+.cash-wrap{position:relative}
+.cash-wrap .rp{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--ink-52)}
+.cash-wrap input{padding-left:42px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.quick button{height:30px;padding:0 12px;border-radius:999px;background:#f3ece4;font-size:11.5px;font-weight:700;color:var(--ink-70);font-variant-numeric:tabular-nums;transition:all .15s}
+.quick button:hover{background:#eadfd2;color:var(--ink)}
+.change{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13.5px;color:var(--ink-70)}
+.change b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#2f7a4e}
+.change b.short{color:#b3261e}
+.cta{width:100%;height:54px;margin-top:18px;border-radius:16px;background:linear-gradient(135deg,var(--rose),var(--rose-dark));color:#fff;font-size:15px;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 14px 26px -12px rgba(143,76,93,.65);transition:transform .15s,box-shadow .15s,opacity .15s}
+.cta:hover{transform:translateY(-1px)}
+.cta:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+.clear{width:100%;height:40px;margin-top:8px;border-radius:13px;font-size:13px;font-weight:600;color:var(--ink-52)}
+.clear:hover{color:var(--ink);background:#f6efe8}
+
+footer{max-width:1280px;margin:auto;padding:8px 24px 34px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--ink-52);font-size:12px}
+footer b{color:var(--ink-70)}
+
+/* ---------- receipt modal ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(29,39,51,.52);backdrop-filter:blur(5px);display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
+.overlay.show{display:flex}
+.sheet{width:min(392px,100%)}
+.receipt{background:#fff;border-radius:6px 6px 0 0;padding:32px 30px 26px;box-shadow:0 30px 70px -20px rgba(0,0,0,.45);color:var(--ink)}
+.receipt .mono{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--ink);color:#e8cfa0;display:grid;place-items:center;font-family:"Playfair Display",serif;font-size:22px;font-weight:700}
+.receipt h3{font-family:"Playfair Display",serif;text-align:center;font-size:19px;letter-spacing:.05em}
+.receipt h3 span{color:var(--rose-deep)}
+.receipt .addr{text-align:center;font-size:11.5px;color:var(--ink-52);line-height:1.6;margin-top:6px}
+.dash{border-top:1px dashed #d8c8bd;margin:18px 0}
+.meta{font-size:12.5px;display:grid;gap:4px}
+.meta div{display:flex;justify-content:space-between;gap:14px}
+.meta span{color:var(--ink-52)} .meta b{font-weight:600;text-align:right}
+.r-item{padding:7px 0;font-size:13px}
+.r-item .top{display:flex;justify-content:space-between;gap:14px;font-weight:600}
+.r-item .sub{color:var(--ink-52);font-size:11.5px;margin-top:1px;font-variant-numeric:tabular-nums}
+.r-row{display:flex;justify-content:space-between;gap:14px;font-size:13px;color:var(--ink-70);padding:3px 0}
+.r-total{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px}
+.r-total .k{font-size:10.5px;font-weight:800;letter-spacing:.18em}
+.r-total .v{font-size:21px;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.thanks{text-align:center;margin-top:20px}
+.thanks .serif{font-size:16px;font-weight:700}
+.thanks p{font-size:11px;color:var(--ink-52);line-height:1.65;margin-top:5px}
+.zigzag{height:10px;background:linear-gradient(-45deg,transparent 7px,#fff 0) 0 0/14px 14px,linear-gradient(45deg,transparent 7px,#fff 0) 7px 0/14px 14px}
+.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.sheet-actions button{height:48px;border-radius:14px;font-size:14px;font-weight:800}
+.btn-print{background:#fff;color:var(--ink)}
+.btn-done{background:linear-gradient(135deg,var(--rose),var(--rose-dark));color:#fff}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:60;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;padding:12px 18px;border-radius:999px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:all .25s ease;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1020px){
+  main{grid-template-columns:1fr}
+  .panel{position:static}
+  .search{max-width:none}
+}
+@media(max-width:620px){
+  .bar{padding:0 16px;height:64px}
+  .open-pill{display:none}
+  .brand h1{font-size:17px}
+  .wrap{padding:22px 16px 18px}
+  .title-row h2{font-size:29px}
+  .stats{width:100%} .stat{flex:1;min-width:0;padding:12px 14px} .stat .v{font-size:17px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:15px;min-height:164px;border-radius:17px}
+  .card h3{font-size:14px} .card .price{font-size:15px}
+  .two{grid-template-columns:1fr}
+  .panel-body{padding:18px 18px 20px} .panel-head{padding:20px 18px 0}
+  footer{padding:6px 16px 28px}
+}
+@media print{
+  body>*{display:none!important}
+  .overlay{display:block!important;position:static;background:#fff;padding:0;overflow:visible}
+  .sheet{width:100%} .sheet-actions,.zigzag{display:none!important}
+  .receipt{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="monogram" aria-hidden="true">V</div>
+      <div>
+        <h1>VILIN <span class="rose">SKINCARE</span></h1>
+        <div class="town">LEMBANG</div>
+      </div>
+    </div>
+    <div class="bar-right">
+      <span class="open-pill"><span class="dot"></span>Senin–Sabtu · 08.00–17.00</span>
+      <span class="demo-pill">DEMO DIRA POS</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="title-row">
+    <div>
+      <p class="eyebrow">Kasir Klinik</p>
+      <h2>Selamat datang di <em>Vilin.</em></h2>
+      <p class="date" id="todayLabel"></p>
+    </div>
+    <div class="stats" aria-label="Ringkasan hari ini">
+      <div class="stat"><div class="k">Transaksi hari ini</div><div class="v" id="stTrx">0</div></div>
+      <div class="stat"><div class="k">Omzet hari ini</div><div class="v" id="stOmzet">Rp0</div></div>
+    </div>
+  </div>
+
+  <main>
+    <section aria-label="Katalog treatment">
+      <div class="notice">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span><b>Harga contoh untuk demo</b> — diganti sesuai price list klinik. Nama dokter &amp; terapis juga tinggal disesuaikan.</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="text" placeholder="Cari treatment…" autocomplete="off">
+        </div>
+        <div class="pills" id="pills"></div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <aside class="panel" aria-label="Transaksi">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Transaksi</p>
+          <h2>Pesanan pasien</h2>
+        </div>
+        <span class="trx-no" id="trxNo">#001</span>
+      </div>
+      <div class="panel-body">
+        <div class="two">
+          <div class="field">
+            <label class="label" for="cust">Nama pasien</label>
+            <input id="cust" type="text" placeholder="Nama pasien" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="label" for="staff">Ditangani</label>
+            <select id="staff">
+              <option>Dokter</option>
+              <option>Terapis 1</option>
+              <option>Terapis 2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cart" id="cart"></div>
+
+        <div class="sums">
+          <div class="row"><span>Subtotal</span><span class="num" id="subTotal">Rp0</span></div>
+          <div class="row" style="margin-top:6px">
+            <span>Diskon</span>
+            <div class="disc" id="disc"></div>
+          </div>
+          <div class="row" id="discRow" style="display:none"><span>Potongan</span><span class="num minus" id="discVal">−Rp0</span></div>
+          <div class="grand"><span class="k">Total bayar</span><span class="v" id="grandTotal">Rp0</span></div>
+        </div>
+
+        <div class="field" style="margin-top:20px">
+          <span class="label">Metode pembayaran</span>
+          <div class="pay" id="pay"></div>
+        </div>
+
+        <div id="cashBox">
+          <label class="label" for="cash">Uang diterima</label>
+          <div class="cash-wrap"><span class="rp">Rp</span><input id="cash" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+          <div class="quick" id="quick"></div>
+          <div class="change"><span id="changeLabel">Kembalian</span><b id="change">Rp0</b></div>
+        </div>
+
+        <button class="cta" id="checkoutBtn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+          Selesaikan &amp; Cetak Struk
+        </button>
+        <button class="clear" id="clearBtn">Kosongkan transaksi</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<footer>
+  <span><b>Demo Dira POS · Raharja Tech</b> &nbsp;untuk Vilin Skincare Lembang</span>
+  <span>Data demo tersimpan di browser ini saja · Harga contoh, bukan price list klinik</span>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Struk transaksi">
+  <div class="sheet">
+    <div class="receipt" id="receipt"></div>
+    <div class="zigzag"></div>
+    <div class="sheet-actions">
+      <button class="btn-print" id="printBtn">Cetak struk</button>
+      <button class="btn-done" id="doneBtn">Transaksi baru</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* Harga di bawah ini CONTOH untuk demo, bukan price list Vilin. */
+const CATS = [
+  {id:"semua",  name:"Semua"},
+  {id:"facial", name:"Facial & Peeling", tint:"#f7e9eb", fg:"#8f4c5d"},
+  {id:"laser",  name:"Laser & IPL",      tint:"#e6eef6", fg:"#466e92"},
+  {id:"rf",     name:"RF & Whitening",   tint:"#f3ecdf", fg:"#85663a"},
+  {id:"produk", name:"Produk",           tint:"#e8f0e9", fg:"#47705a"}
+];
+const ICONS = {
+  facial:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.5-1.6-7-5-7-9.5V6c2.8 0 5.2 1 7 2.6C13.8 7 16.2 6 19 6v5.5c0 4.5-2.5 7.9-7 9.5Z"/><path d="M12 21V9"/></svg>',
+  laser:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  rf:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5 0 2.5-6 5-6s2.5 12 5 12 2.5-12 5-12 2.5 6 3 6"/></svg>',
+  produk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v3.2L7.5 9v10a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V9L14 6.2V3"/><path d="M7.5 13h9"/></svg>'
+};
+const ITEMS = [
+  {id:"konsul", cat:"facial", name:"Konsultasi Dokter",        dur:"15 menit", price:50000},
+  {id:"fcol",   cat:"facial", name:"Facial Collagen",          dur:"60 menit", price:175000},
+  {id:"fglow",  cat:"facial", name:"Facial Glow",              dur:"60 menit", price:200000},
+  {id:"peel",   cat:"facial", name:"Peeling Acne",             dur:"45 menit", price:250000},
+  {id:"laser",  cat:"laser",  name:"Laser Flek",               dur:"45 menit", price:350000},
+  {id:"iplk",   cat:"laser",  name:"IPL Hair Removal Ketiak",  dur:"20 menit", price:150000},
+  {id:"iplkt",  cat:"laser",  name:"IPL Kaki / Tangan",        dur:"40 menit", price:250000},
+  {id:"rfw",    cat:"rf",     name:"RF Wajah",                 dur:"45 menit", price:300000},
+  {id:"rfd",    cat:"rf",     name:"RF Double Chin",           dur:"30 menit", price:250000},
+  {id:"white",  cat:"rf",     name:"Whitening Treatment",      dur:"60 menit", price:275000},
+  {id:"sun",    cat:"produk", name:"Sunscreen",                dur:"Produk klinik", price:85000},
+  {id:"wash",   cat:"produk", name:"Facial Wash",              dur:"Produk klinik", price:65000},
+  {id:"serum",  cat:"produk", name:"Serum Wajah",              dur:"Produk klinik", price:145000}
+];
+const PAYMENTS = [
+  {id:"Tunai",    icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>'},
+  {id:"QRIS",     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M13.5 13.5h3v3h-3zM20.5 17.5v3h-3M17 20.5h.01"/></svg>'},
+  {id:"Transfer", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 12 4l8.5 5.5M5 9.5V18M9.7 9.5V18M14.3 9.5V18M19 9.5V18M3 20.5h18"/></svg>'}
+];
+const DISCOUNTS = [0,5,10,15,20];
+const $ = id => document.getElementById(id);
+const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const catOf = id => CATS.find(c => c.id === id);
+const itemOf = id => ITEMS.find(i => i.id === id);
+
+let activeCat = "semua", query = "", cart = {}, discount = 0, pay = "Tunai";
+
+/* statistik per hari, tersimpan di browser ini */
+const dayKey = () => { const d = new Date(); return "vilin_pos_" + d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); };
+function loadDay(){ try { return JSON.parse(localStorage.getItem(dayKey())) || {trx:0, omzet:0}; } catch(e){ return {trx:0, omzet:0}; } }
+function saveDay(s){ try { localStorage.setItem(dayKey(), JSON.stringify(s)); } catch(e){} }
+let day = loadDay();
+
+$("todayLabel").textContent =
+  new Date().toLocaleDateString("id-ID", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) +
+  " · Jl. Pegadaian No.30, Lembang";
+
+/* ---------- katalog ---------- */
+CATS.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "pill" + (c.id === activeCat ? " on" : "");
+  b.textContent = c.name; b.dataset.cat = c.id;
+  b.onclick = () => { activeCat = c.id;
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("on", p.dataset.cat === c.id));
+    renderGrid(); };
+  $("pills").appendChild(b);
+});
+$("q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderGrid(); });
+
+function renderGrid(){
+  const list = ITEMS.filter(i =>
+    (activeCat === "semua" || i.cat === activeCat) &&
+    (!query || i.name.toLowerCase().includes(query)));
+  $("grid").innerHTML = list.length ? "" :
+    '<div class="empty-cat">Treatment tidak ditemukan. Coba kata kunci lain.</div>';
+  list.forEach(i => {
+    const c = catOf(i.cat), q = cart[i.id] || 0;
+    const b = document.createElement("button");
+    b.className = "card" + (q ? " picked" : "");
+    b.setAttribute("aria-label", "Tambah " + i.name);
+    b.innerHTML =
+      '<span class="count">' + q + '</span>' +
+      '<span class="icon" style="background:' + c.tint + ';color:' + c.fg + '">' + ICONS[i.cat] + '</span>' +
+      '<span class="cat">' + c.name + '</span>' +
+      '<h3>' + i.name + '</h3>' +
+      '<span class="dur">' + (i.cat === "produk" ? "" : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>') + i.dur + '</span>' +
+      '<span class="foot"><span class="price"><small>Rp</small>' + i.price.toLocaleString("id-ID") + '</span>' +
+      '<span class="add"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span>';
+    b.onclick = () => { cart[i.id] = (cart[i.id] || 0) + 1; render(); };
+    $("grid").appendChild(b);
+  });
+}
+
+/* ---------- panel ---------- */
+DISCOUNTS.forEach(d => {
+  const b = document.createElement("button");
+  b.textContent = d === 0 ? "0%" : d + "%"; b.dataset.d = d;
+  if (d === 0) b.className = "on";
+  b.onclick = () => { discount = d;
+    document.querySelectorAll("#disc button").forEach(x => x.classList.toggle("on", +x.dataset.d === d));
+    render(); };
+  $("disc").appendChild(b);
+});
+PAYMENTS.forEach(p => {
+  const b = document.createElement("button");
+  b.innerHTML = p.icon + "<span>" + p.id + "</span>"; b.dataset.pay = p.id;
+  if (p.id === pay) b.className = "on";
+  b.onclick = () => { pay = p.id;
+    document.querySelectorAll("#pay button").forEach(x => x.classList.toggle("on", x.dataset.pay === p.id));
+    render(); };
+  $("pay").appendChild(b);
+});
+[50000,100000,200000,500000].forEach(n => {
+  const b = document.createElement("button");
+  b.textContent = (n/1000) + " rb";
+  b.onclick = () => { setCash(cashValue() + n); render(); };
+  $("quick").appendChild(b);
+});
+const pasBtn = document.createElement("button");
+pasBtn.textContent = "Uang pas";
+pasBtn.onclick = () => { setCash(grand()); render(); };
+$("quick").appendChild(pasBtn);
+
+function cashValue(){ return parseInt($("cash").value.replace(/\D/g,""), 10) || 0; }
+function setCash(n){ $("cash").value = n ? n.toLocaleString("id-ID") : ""; }
+$("cash").addEventListener("input", () => { setCash(cashValue()); render(); });
+
+const entries = () => Object.entries(cart).map(([id,q]) => ({item:itemOf(id), q}));
+const subtotal = () => entries().reduce((s,e) => s + e.item.price * e.q, 0);
+const discAmount = () => Math.round(subtotal() * discount / 100);
+const grand = () => subtotal() - discAmount();
+
+window.chg = (id,d) => { cart[id] += d; if (cart[id] <= 0) delete cart[id]; render(); };
+window.rm  = id => { delete cart[id]; render(); };
+
+function render(){
+  renderGrid();
+  const list = entries();
+  $("cart").innerHTML = list.length ? list.map(({item:i,q}) =>
+    '<div class="item"><div><h4>' + i.name + '</h4><div class="unit">' + rp(i.price) + ' · ' + i.dur + '</div></div>' +
+    '<div class="sum">' + rp(i.price*q) + '</div>' +
+    '<div class="stepper"><span class="box">' +
+      '<button aria-label="Kurangi" onclick="chg(\'' + i.id + '\',-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>' +
+      '<span class="q">' + q + '</span>' +
+      '<button aria-label="Tambah" onclick="chg(\'' + i.id + '\',1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>' +
+    '</span><button class="rm" onclick="rm(\'' + i.id + '\')">Hapus</button></div></div>'
+  ).join("") :
+    '<div class="cart-empty"><div class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></div>' +
+    '<p>Belum ada treatment dipilih.<br>Klik kartu treatment untuk mulai.</p></div>';
+
+  $("subTotal").textContent = rp(subtotal());
+  $("discRow").style.display = discount ? "flex" : "none";
+  $("discVal").textContent = "−" + rp(discAmount());
+  $("grandTotal").textContent = rp(grand());
+
+  $("cashBox").style.display = pay === "Tunai" ? "block" : "none";
+  const diff = cashValue() - grand();
+  const short = grand() > 0 && cashValue() > 0 && diff < 0;
+  $("changeLabel").textContent = short ? "Kurang" : "Kembalian";
+  $("change").textContent = grand() ? rp(short ? -diff : Math.max(0, diff)) : "Rp0";
+  $("change").className = short ? "short" : "";
+
+  $("checkoutBtn").disabled = !list.length || short;
+  $("stTrx").textContent = day.trx;
+  $("stOmzet").textContent = rp(day.omzet);
+  $("trxNo").textContent = "#" + String(day.trx + 1).padStart(3,"0");
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+$("clearBtn").onclick = () => {
+  cart = {}; discount = 0; setCash(0); $("cust").value = "";
+  document.querySelectorAll("#disc button").forEach(x => x.classList.toggle("on", +x.dataset.d === 0));
+  render();
+};
+
+$("checkoutBtn").onclick = () => {
+  const list = entries();
+  if (!list.length) return;
+  const total = grand();
+  const paid = pay === "Tunai" ? (cashValue() || total) : total;
+  if (pay === "Tunai" && paid < total){ toast("Uang diterima masih kurang " + rp(total - paid) + "."); return; }
+  const now = new Date(), no = "#" + String(day.trx + 1).padStart(3,"0");
+  const pasien = $("cust").value.trim() || "Pasien Vilin";
+
+  $("receipt").innerHTML =
+    '<div class="mono">V</div>' +
+    '<h3>VILIN <span>SKINCARE</span> LEMBANG</h3>' +
+    '<p class="addr">Jl. Pegadaian No.30 RT.03/RW.13, Lembang<br>Kab. Bandung Barat 40391 · WA 0821-2104-1561</p>' +
+    '<div class="dash"></div>' +
+    '<div class="meta">' +
+      '<div><span>No. transaksi</span><b class="num">' + no + '</b></div>' +
+      '<div><span>Tanggal</span><b>' + now.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) + ' · ' +
+        now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".") + '</b></div>' +
+      '<div><span>Pasien</span><b>' + esc(pasien) + '</b></div>' +
+      '<div><span>Ditangani</span><b>' + esc($("staff").value) + '</b></div>' +
+    '</div>' +
+    '<div class="dash"></div>' +
+    list.map(({item:i,q}) =>
+      '<div class="r-item"><div class="top"><span>' + i.name + '</span><span class="num">' + rp(i.price*q) + '</span></div>' +
+      '<div class="sub">' + q + ' × ' + rp(i.price) + ' · ' + i.dur + '</div></div>').join("") +
+    '<div class="dash"></div>' +
+    '<div class="r-row"><span>Subtotal</span><span class="num">' + rp(subtotal()) + '</span></div>' +
+    (discount ? '<div class="r-row"><span>Diskon ' + discount + '%</span><span class="num">−' + rp(discAmount()) + '</span></div>' : "") +
+    '<div class="r-total"><span class="k">TOTAL</span><span class="v">' + rp(total) + '</span></div>' +
+    '<div class="r-row" style="margin-top:8px"><span>Bayar · ' + pay + '</span><span class="num">' + rp(paid) + '</span></div>' +
+    (pay === "Tunai" ? '<div class="r-row"><span>Kembalian</span><span class="num">' + rp(Math.max(0, paid - total)) + '</span></div>' : "") +
+    '<div class="thanks"><div class="serif">Terima kasih sudah perawatan di Vilin.</div>' +
+    '<p>Senin–Sabtu 08.00–17.00 WIB · @vilinskincarelembang<br>Struk demo Dira POS · Raharja Tech — harga contoh</p></div>';
+
+  day.trx += 1; day.omzet += total; saveDay(day);
+  cart = {}; discount = 0; setCash(0); $("cust").value = "";
+  document.querySelectorAll("#disc button").forEach(x => x.classList.toggle("on", +x.dataset.d === 0));
+  render();
+  $("overlay").classList.add("show");
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+$("doneBtn").onclick = () => { $("overlay").classList.remove("show"); toast("Transaksi tersimpan. Siap untuk pasien berikutnya."); };
+$("printBtn").onclick = () => window.print();
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) $("overlay").classList.remove("show"); });
+
+render();
+</script>
+</body>
+</html>
