@@ -1,0 +1,408 @@
+/* RAHARJA TECH — bengkel digital UMKM Bandung
+   Putih tulang, tinta navy, biru logo R. Tanpa gradasi, tanpa bayangan lembut:
+   yang bekerja di sini typography, garis tegas, dan potongan diagonal logo. */
+:root{
+  --tulang:#F4F1EA;
+  --kertas:#FBF9F4;
+  --navy:#0A1633;
+  --biru:#006CFC;
+  --biru-tua:#0053C4;
+  --redup:#445069;
+  --garis:#C9C2B2;
+  --potong:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  --lebar:1240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--tulang);color:var(--navy);line-height:1.62;font-size:16.5px;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+a{color:inherit}
+::selection{background:var(--biru);color:#fff}
+:focus-visible{outline:3px solid var(--biru);outline-offset:3px}
+.btn:focus-visible,.kartu-qr:focus-visible{clip-path:none}
+.wrap{width:min(var(--lebar),100% - 40px);margin-inline:auto}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+.aksen{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:0}
+h1,h2,h3,.anton{font-family:Anton,Inter,sans-serif;font-weight:400;text-transform:uppercase;line-height:.96;letter-spacing:.004em}
+.kicker{font-family:"Space Mono",monospace;font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.kicker::before{content:"// ";color:var(--biru)}
+.lead{font-size:1.13rem;line-height:1.65;color:#2B3854;max-width:36rem}
+.kecil{font-size:.92rem;color:var(--redup)}
+
+/* ---------- tombol ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:54px;
+  padding:.85rem 1.6rem;font-weight:700;font-size:1rem;text-decoration:none;clip-path:var(--potong);
+  background:var(--biru);color:#fff;border:0;cursor:pointer;transition:background .18s,color .18s}
+.btn:hover{background:var(--navy)}
+.btn .panah{font-family:"Space Mono",monospace;font-weight:700}
+.btn-garis{background:var(--navy);color:var(--tulang)}
+.btn-garis:hover{background:var(--biru);color:#fff}
+.btn-terang{background:var(--tulang);color:var(--navy)}
+.btn-terang:hover{background:var(--biru);color:#fff}
+.tautan{font-family:"Space Mono",monospace;font-size:.85rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;text-decoration:none;border-bottom:3px solid var(--biru);padding-bottom:3px}
+.tautan:hover{color:var(--biru-tua)}
+
+/* ---------- kepala ---------- */
+.kepala{position:sticky;top:0;z-index:60;background:var(--tulang);border-bottom:2px solid var(--navy)}
+.kepala-in{display:flex;align-items:center;gap:1.6rem;min-height:74px}
+.merek{display:flex;align-items:center;gap:.7rem;text-decoration:none;flex:none;margin-right:auto}
+.merek img{width:42px;height:auto}
+.merek b{font-family:Anton,sans-serif;font-weight:400;font-size:1.32rem;letter-spacing:.05em;line-height:1;white-space:nowrap}
+.merek b span{color:var(--biru)}
+.menu{display:flex;gap:1.55rem;list-style:none}
+.menu a{font-family:"Space Mono",monospace;font-size:.76rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;text-decoration:none;padding:.7rem 0;display:inline-block}
+.menu a:hover{color:var(--biru-tua)}
+.menu a[aria-current="page"]{color:var(--biru-tua);box-shadow:inset 0 -4px 0 var(--biru)}
+.btn-wa-kepala{min-height:46px;padding:.55rem 1.15rem;font-size:.92rem;flex:none}
+.tombol-menu{display:none;font-family:"Space Mono",monospace;font-weight:700;font-size:.78rem;
+  letter-spacing:.12em;background:none;border:2px solid var(--navy);color:var(--navy);
+  min-height:46px;padding:.5rem .9rem;cursor:pointer;flex:none}
+.panel-menu{display:none;background:var(--navy);color:var(--tulang)}
+.panel-menu.buka{display:block}
+.panel-menu ul{list-style:none;padding:.6rem 0 1.2rem}
+.panel-menu a{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  font-family:Anton,sans-serif;font-size:1.9rem;text-transform:uppercase;text-decoration:none;
+  padding:.55rem 0;border-bottom:1px solid #26335A}
+.panel-menu a small{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.14em;color:#8FB6F5}
+.panel-menu a[aria-current="page"]{color:#6FA8FF}
+
+/* ---------- hero beranda ---------- */
+.hero{padding:3.4rem 0 0;position:relative}
+.hero-atas{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  border-bottom:1px solid var(--garis);padding-bottom:1rem}
+.hero-atas .mono{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.hero-atas .kanan{color:var(--redup)}
+.hero h1{font-size:clamp(3.35rem,13.2vw,11rem);margin:1.6rem 0 0}
+.hero h1 .baris2{display:block;margin-left:clamp(0px,9vw,150px)}
+.hero h1 .biru{color:var(--biru)}
+.hero-bawah{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3.2rem;
+  align-items:end;margin-top:2.6rem}
+.harga-hero{margin:1.7rem 0 .4rem}
+.harga-hero .label{font-family:"Space Mono",monospace;font-size:.76rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--redup)}
+.harga-hero .angka{font-family:"Space Mono",monospace;font-weight:700;
+  font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.harga-hero .angka span{color:var(--biru)}
+.cta-baris{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.5rem}
+.catatan-cta{margin-top:1rem;font-size:.92rem;color:var(--redup)}
+.foto-hero{position:relative}
+.foto-hero::before{content:"";position:absolute;inset:0;transform:translate(14px,14px);
+  background:var(--biru);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.foto-hero .bingkai{position:relative;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);background:var(--navy)}
+.foto-hero img{width:100%;height:clamp(300px,38vw,470px);object-fit:cover;object-position:50% 38%}
+.foto-hero figcaption{position:relative;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  background:var(--navy);color:var(--tulang);padding:.8rem 1.1rem;
+  font-family:"Space Mono",monospace;font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.foto-hero figcaption a{color:#8FB6F5;text-decoration:none}
+.foto-hero figcaption a:hover{color:#fff;text-decoration:underline}
+
+/* strip spesifikasi */
+.strip{background:var(--navy);color:var(--tulang);margin-top:4.5rem;
+  clip-path:polygon(0 18px,100% 0,100% 100%,0 100%)}
+.strip-in{display:grid;grid-template-columns:repeat(4,1fr);padding:2.5rem 0 1.7rem}
+.strip-in div{padding:.2rem 1.2rem;border-left:1px solid #26335A}
+.strip-in div:first-child{border-left:0;padding-left:0}
+.strip b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:1.55rem;
+  text-transform:uppercase;letter-spacing:.03em;line-height:1.05}
+.strip span{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.14em;
+  text-transform:uppercase;color:#8FB6F5}
+
+/* ---------- bagian umum ---------- */
+section.blok{padding:5.5rem 0}
+.kepala-blok{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:2.5rem;
+  align-items:end;margin-bottom:3rem}
+.kepala-blok h2{font-size:clamp(2.6rem,6.4vw,5rem);margin-top:.9rem}
+.kepala-blok h2 .aksen{font-size:.92em;color:var(--biru-tua)}
+.kepala-blok p{color:#2B3854;max-width:30rem;justify-self:end}
+
+/* daftar pekerjaan — papan bengkel, bukan kartu */
+.kerja{border-top:2px solid var(--navy)}
+.kerja a{display:grid;grid-template-columns:64px minmax(0,5fr) minmax(0,4fr) auto 44px;
+  gap:1.6rem;align-items:center;padding:2rem .6rem;border-bottom:2px solid var(--navy);
+  text-decoration:none;transition:background .18s}
+.kerja a:hover{background:var(--kertas)}
+.kerja .no{font-family:"Space Mono",monospace;font-weight:700;color:var(--biru-tua);font-size:1rem}
+.kerja h3{font-size:clamp(2rem,4.6vw,3.4rem)}
+.kerja a:hover h3{color:var(--biru-tua)}
+.kerja .isi{color:#2B3854;font-size:1rem}
+.kerja .harga{font-family:"Space Mono",monospace;text-align:right;white-space:nowrap}
+.kerja .harga small{display:block;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--redup)}
+.kerja .harga b{font-size:1.28rem}
+.kerja .panah{font-family:"Space Mono",monospace;font-size:1.5rem;font-weight:700;color:var(--biru);text-align:right}
+
+/* bukti karya */
+.karya-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.6rem}
+.karya-grid .geser{margin-top:3.4rem}
+.karya-item .bingkai{position:relative;background:var(--navy);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%)}
+.karya-item img{width:100%;aspect-ratio:4/3.1;object-fit:cover}
+.karya-item img.atas{object-position:50% 22%}
+.karya-item img.tengah{object-position:50% 45%}
+.label-karya{position:absolute;top:0;left:0;background:var(--biru);color:#fff;z-index:2;
+  font-family:"Space Mono",monospace;font-size:.74rem;font-weight:700;letter-spacing:.16em;
+  padding:.55rem 1.3rem .55rem .9rem;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.label-karya.navy{background:var(--navy)}
+.label-karya.tulang{background:var(--tulang);color:var(--navy)}
+.karya-item h3{font-size:clamp(1.9rem,3.6vw,2.7rem);margin:1.2rem 0 .45rem}
+.karya-item h3 a{text-decoration:none}
+.karya-item h3 a:hover{color:var(--biru-tua)}
+.karya-meta{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  font-family:"Space Mono",monospace;font-size:.76rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--redup);border-top:1px solid var(--garis);
+  padding-top:.7rem;margin-top:.9rem}
+.karya-item p{color:#2B3854;max-width:32rem}
+.karya-item .tautan{display:inline-block;margin-top:1rem}
+
+/* cara kerja */
+.langkah{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--navy)}
+.langkah div{padding:1.6rem 1.4rem 0 0;border-left:1px solid var(--garis);padding-left:1.4rem}
+.langkah div:first-child{border-left:0;padding-left:0}
+.langkah .no{font-family:"Space Mono",monospace;font-weight:700;font-size:2.4rem;color:var(--biru);line-height:1}
+.langkah h3{font-size:1.45rem;margin:.9rem 0 .5rem}
+.langkah p{font-size:.97rem;color:#2B3854}
+.langkah.tiga{grid-template-columns:repeat(3,1fr)}
+
+/* pernyataan bengkel */
+.pernyataan{border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);padding:4.2rem 0}
+.pernyataan .besar{font-family:Anton,sans-serif;text-transform:uppercase;line-height:1.04;
+  font-size:clamp(1.9rem,4.4vw,3.5rem);max-width:62rem}
+.pernyataan .besar .aksen{color:var(--biru-tua);font-size:1.02em}
+.pernyataan .kicker{margin-bottom:1.4rem;display:block}
+
+/* penutup navy */
+.penutup{background:var(--navy);color:var(--tulang);
+  clip-path:polygon(0 34px,100% 0,100% 100%,0 100%);padding:6.5rem 0 5.5rem;margin-top:1rem}
+.penutup .kicker{color:#8FB6F5}
+.penutup h2{font-size:clamp(2.8rem,8vw,6.4rem);margin:1.1rem 0 1.4rem}
+.penutup h2 .biru{color:#4D8DFF}
+.penutup h2 .aksen{color:#8FB6F5}
+.penutup p{color:#C4CDE2;max-width:36rem;font-size:1.08rem}
+.penutup .cta-baris{margin-top:2.2rem}
+.penutup .nomor-besar{font-family:"Space Mono",monospace;font-weight:700;
+  font-size:clamp(1.4rem,3.6vw,2.2rem);margin-top:2.4rem;letter-spacing:.02em}
+.penutup .nomor-besar a{color:var(--tulang);text-decoration:none;border-bottom:3px solid var(--biru)}
+
+/* ---------- hero halaman dalam ---------- */
+.hero-dalam{padding:3.2rem 0 3.6rem;border-bottom:2px solid var(--navy)}
+.hero-dalam h1{font-size:clamp(3rem,9.5vw,7.6rem);margin:1.2rem 0 0}
+.hero-dalam h1 .biru{color:var(--biru)}
+.hero-dalam h1 .aksen{color:var(--biru-tua);font-size:.94em}
+.hero-dalam-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem;
+  align-items:end;margin-top:2rem}
+.stempel{border:2px solid var(--navy);padding:1.3rem 1.4rem;background:var(--kertas);
+  clip-path:var(--potong)}
+.stempel .mono-kecil{font-family:"Space Mono",monospace;font-size:.72rem;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--redup)}
+.stempel .angka{font-family:"Space Mono",monospace;font-weight:700;font-size:clamp(1.7rem,3.4vw,2.3rem);
+  line-height:1.15;white-space:nowrap}
+.stempel p{font-size:.93rem;color:var(--redup);margin-top:.4rem}
+
+/* paket */
+.paket-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;align-items:stretch}
+.paket{background:var(--kertas);border:2px solid var(--navy);padding:2rem 1.7rem;
+  display:flex;flex-direction:column;clip-path:var(--potong);position:relative}
+.paket.utama{background:var(--navy);color:var(--tulang)}
+.paket .tag{align-self:flex-start;background:var(--biru);color:#fff;
+  font-family:"Space Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.16em;
+  padding:.4rem 1.1rem .4rem .7rem;margin-bottom:1.1rem;
+  clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.paket .tag.polos{background:none;color:var(--redup);padding-left:0;clip-path:none}
+.paket h3{font-size:2.1rem}
+.paket .untuk{font-size:.95rem;color:var(--redup);margin:.5rem 0 1.3rem;min-height:3rem}
+.paket.utama .untuk{color:#A9B6D4}
+.paket .angka{font-family:"Space Mono",monospace;font-weight:700;font-size:1.85rem;
+  letter-spacing:-.02em;white-space:nowrap}
+.paket .per{font-family:"Space Mono",monospace;font-size:.8rem;color:var(--redup);margin:.25rem 0 1.4rem}
+.paket.utama .per{color:#8FB6F5}
+.paket ul{list-style:none;flex:1;border-top:1px solid var(--garis)}
+.paket.utama ul{border-top-color:#26335A}
+.paket li{padding:.62rem 0 .62rem 1.7rem;position:relative;font-size:.98rem;
+  border-bottom:1px solid var(--garis)}
+.paket.utama li{border-bottom-color:#26335A}
+.paket li::before{content:"+";position:absolute;left:0;top:.55rem;
+  font-family:"Space Mono",monospace;font-weight:700;color:var(--biru)}
+.paket.utama li::before{color:#6FA8FF}
+.paket .btn{width:100%;margin-top:1.6rem}
+.paket.utama .btn{background:var(--biru);color:#fff}
+.paket.utama .btn:hover{background:var(--tulang);color:var(--navy)}
+
+/* papan harga */
+.papan{border:2px solid var(--navy);background:var(--kertas)}
+.papan h3{background:var(--navy);color:var(--tulang);font-size:1.6rem;letter-spacing:.04em;
+  padding:1rem 1.4rem;display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.papan h3 small{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.16em;color:#8FB6F5}
+.papan table{width:100%;border-collapse:collapse}
+.papan td{padding:1rem 1.4rem;border-top:1px solid var(--garis);vertical-align:top}
+.papan tr:first-child td{border-top:0}
+.papan .nama{font-weight:700}
+.papan .nama span{display:block;font-weight:400;font-size:.92rem;color:var(--redup);margin-top:.15rem;max-width:36rem}
+.papan .nilai{font-family:"Space Mono",monospace;font-weight:700;text-align:right;
+  white-space:nowrap;font-size:1.08rem;width:1%}
+.papan .nilai small{display:block;font-size:.74rem;font-weight:400;color:var(--redup);white-space:normal}
+.papan + .papan{margin-top:1.6rem}
+
+/* catatan jujur */
+.jujur{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.6rem;
+  border-left:8px solid var(--biru);background:var(--kertas);padding:1.8rem 2rem;margin-top:2.4rem}
+.jujur .tanda{font-family:Anton,sans-serif;font-size:1.5rem;text-transform:uppercase;line-height:1.05}
+.jujur p{color:#2B3854}
+.jujur p + p{margin-top:.7rem}
+
+/* FAQ */
+.faq{border-top:2px solid var(--navy);max-width:56rem}
+.faq details{border-bottom:1px solid var(--garis)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1.4rem;
+  align-items:baseline;padding:1.25rem 0;font-weight:700;font-size:1.08rem;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:"Space Mono",monospace;font-weight:700;
+  color:var(--biru);font-size:1.4rem;line-height:1;flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 2.5rem 1.4rem 0;color:#2B3854;max-width:46rem}
+
+/* POS */
+.pos-pilih{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.pos-kotak{border:2px solid var(--navy);padding:2.2rem;background:var(--kertas);clip-path:var(--potong)}
+.pos-kotak.navy{background:var(--navy);color:var(--tulang)}
+.pos-kotak h3{font-size:clamp(2.4rem,5vw,3.6rem);margin:.8rem 0 .7rem}
+.pos-kotak .buat{font-family:"Space Mono",monospace;font-size:.8rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;margin:1.2rem 0 1.5rem;color:var(--biru-tua)}
+.pos-kotak.navy .buat{color:#8FB6F5}
+.pos-kotak p{color:#2B3854}
+.pos-kotak.navy p{color:#C4CDE2}
+.pos-kotak .angka{font-family:"Space Mono",monospace;font-weight:700;font-size:1.5rem}
+.pos-rinci{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:3.4rem;align-items:start}
+.pos-rinci.balik{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
+.layar{position:relative;max-width:330px}
+.layar::before{content:"";position:absolute;inset:0;transform:translate(12px,12px);background:var(--biru)}
+.layar img{position:relative;width:100%;border:2px solid var(--navy);background:#fff}
+.layar figcaption{position:relative;font-family:"Space Mono",monospace;font-size:.74rem;
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--redup);margin-top:1.1rem}
+.fitur{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 2.4rem;
+  border-top:2px solid var(--navy);margin-top:1.6rem}
+.fitur li{padding:.75rem 0 .75rem 1.7rem;position:relative;border-bottom:1px solid var(--garis);font-size:.99rem}
+.fitur li::before{content:"+";position:absolute;left:0;font-family:"Space Mono",monospace;
+  font-weight:700;color:var(--biru)}
+
+/* kartu QR — ilustrasi CSS, bukan foto produk */
+.kartu-panggung{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:3.4rem;align-items:center}
+.kartu-qr{position:relative;background:var(--navy);color:var(--tulang);aspect-ratio:1.586;
+  padding:7%;display:flex;gap:7%;align-items:center;clip-path:var(--potong);max-width:560px}
+.kartu-qr::after{content:"";position:absolute;right:-30px;bottom:-46px;width:190px;height:64px;
+  background:var(--biru);transform:rotate(-38deg)}
+.kartu-qr .qr{background:#fff;padding:4.5%;width:42%;flex:none;position:relative;z-index:1}
+.kartu-qr .qr svg{display:block;width:100%;height:auto}
+.kartu-qr .teks{position:relative;z-index:1}
+.kartu-qr .teks .mono{font-size:.66rem;font-weight:700;letter-spacing:.18em;color:#8FB6F5;text-transform:uppercase}
+.kartu-qr .teks b{display:block;font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(1.35rem,3.4vw,2.1rem);line-height:1.02;margin:.5rem 0}
+.kartu-qr .bintang{color:#fff;letter-spacing:.28em;font-size:1rem}
+.kartu-qr .teks small{display:block;margin-top:.6rem;color:#A9B6D4;font-size:.8rem;line-height:1.45}
+.caption-ilustrasi{font-family:"Space Mono",monospace;font-size:.74rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--redup);margin-top:1rem}
+
+/* karya halaman penuh */
+.karya-besar{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem;
+  align-items:center;padding:3.4rem 0;border-bottom:2px solid var(--navy)}
+.karya-besar:first-child{padding-top:.5rem}
+.karya-besar.balik .bingkai-luar{order:2}
+.karya-besar h2{font-size:clamp(2.4rem,5.4vw,4.2rem);margin:.7rem 0 .8rem}
+.karya-besar h2 a{text-decoration:none}
+.karya-besar h2 a:hover{color:var(--biru-tua)}
+.karya-besar .bingkai{position:relative;background:var(--navy);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%)}
+.karya-besar img{width:100%;aspect-ratio:4/2.9;object-fit:cover}
+.karya-besar img.atas{object-position:50% 20%}
+.karya-besar img.tengah{object-position:50% 42%}
+.karya-besar img.poster{object-position:50% 30%}
+.karya-besar p{color:#2B3854;max-width:30rem}
+.spesifikasi{list-style:none;margin:1.4rem 0;border-top:1px solid var(--garis)}
+.spesifikasi li{display:flex;justify-content:space-between;gap:1.4rem;padding:.6rem 0;
+  border-bottom:1px solid var(--garis);font-family:"Space Mono",monospace;font-size:.84rem}
+.spesifikasi li span:first-child{color:var(--redup);letter-spacing:.1em;text-transform:uppercase;font-size:.74rem;font-weight:700;padding-top:.15rem}
+.spesifikasi li span:last-child{font-weight:700;text-align:right}
+
+/* kontak harga */
+.kontak-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:3rem;align-items:start}
+
+/* ---------- kaki ---------- */
+.kaki{background:var(--navy);color:var(--tulang);padding:4.5rem 0 2rem;border-top:8px solid var(--biru)}
+.kaki .raksasa{font-family:Anton,sans-serif;text-transform:uppercase;line-height:.94;
+  font-size:clamp(3rem,10.5vw,8.6rem);letter-spacing:.01em}
+.kaki .raksasa span{color:#4D8DFF}
+.kaki-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:2.4rem;
+  margin-top:3.2rem;padding-top:2.2rem;border-top:1px solid #26335A}
+.kaki h3{font-family:"Space Mono",monospace;font-size:.74rem;font-weight:700;letter-spacing:.18em;
+  color:#8FB6F5;margin-bottom:1rem}
+.kaki ul{list-style:none}
+.kaki li{margin:.45rem 0}
+.kaki a{color:var(--tulang);text-decoration:none}
+.kaki a:hover{color:#8FB6F5;text-decoration:underline}
+.kaki .tentang{color:#A9B6D4;font-size:.97rem;max-width:20rem}
+.kaki .wa-besar{font-family:"Space Mono",monospace;font-weight:700;font-size:1.25rem;white-space:nowrap}
+.kaki-bawah{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  margin-top:3rem;padding-top:1.4rem;border-top:1px solid #26335A;
+  font-family:"Space Mono",monospace;font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;color:#7E8DB0}
+
+/* ---------- responsif ---------- */
+@media (max-width:1020px){
+  .menu{display:none}
+  .tombol-menu{display:block}
+  .kerja a{grid-template-columns:48px minmax(0,1fr) auto;gap:1rem 1.2rem}
+  .kerja .isi{grid-column:2/3}
+  .kerja .harga{grid-column:3/4;grid-row:1/3}
+  .kerja .panah{display:none}
+  .paket-grid{grid-template-columns:1fr}
+  .paket .untuk{min-height:0}
+  .langkah,.langkah.tiga{grid-template-columns:1fr 1fr;gap:2.2rem 0}
+  .kaki-grid{grid-template-columns:1fr 1fr}
+  .pos-rinci,.pos-rinci.balik{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.4rem}
+  .pos-rinci.balik{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .pos-rinci.balik .layar{order:2}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .wrap{width:calc(100% - 36px)}
+  .kepala-in{gap:.7rem;min-height:68px}
+  .merek img{width:36px}
+  .merek b{font-size:1.08rem}
+  .btn-wa-kepala{padding:.5rem .8rem}
+  .btn-wa-kepala .panjang{display:none}
+  .hero{padding-top:2.2rem}
+  .hero h1{font-size:clamp(3.1rem,15.4vw,4.6rem)}
+  .hero h1 .baris2{margin-left:0}
+  .hero-bawah,.hero-dalam-grid,.kepala-blok,.karya-grid,.pos-pilih,
+  .kartu-panggung,.kontak-grid,.karya-besar{grid-template-columns:1fr;gap:2rem}
+  .kepala-blok p{justify-self:start}
+  .karya-grid .geser{margin-top:0}
+  .karya-besar.balik .bingkai-luar{order:0}
+  .strip-in{grid-template-columns:1fr 1fr;gap:1.6rem 0}
+  .strip-in div:nth-child(3){border-left:0;padding-left:0}
+  section.blok{padding:4rem 0}
+  .kerja a{padding:1.6rem .2rem;grid-template-columns:40px minmax(0,1fr)}
+  .kerja .harga{grid-column:2/3;grid-row:auto;text-align:left}
+  .kerja .harga small{display:inline;margin-right:.6rem}
+  .langkah,.langkah.tiga{grid-template-columns:1fr;gap:0}
+  .langkah div{border-left:0;padding:1.4rem 0;border-bottom:1px solid var(--garis)}
+  .pos-rinci,.pos-rinci.balik{grid-template-columns:1fr}
+  .layar{max-width:300px}
+  .fitur{grid-template-columns:1fr}
+  .jujur{grid-template-columns:1fr;gap:.8rem;padding:1.5rem 1.3rem}
+  .papan td{padding:.9rem 1rem}
+  .papan .nilai{font-size:.98rem}
+  .cta-baris .btn{flex:1 1 auto}
+  .kaki-grid{grid-template-columns:1fr;gap:1.8rem}
+  .penutup{padding:5rem 0 4rem}
+  .kartu-qr{padding:6%}
+}
+@media (min-width:761px){.btn-wa-kepala .pendek{display:none}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
