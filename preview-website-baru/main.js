@@ -29,7 +29,7 @@
   });
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('siap-animasi');
-    var sasaran = document.querySelectorAll('.kepala-blok,.produk,.ai-teaser,.karya-item,.karya-besar,.paket,.pos-kotak,.pos-spek,.papan,.jujur,.langkah > div,.ai-langkah,.kartu-melayang-wrap');
+    var sasaran = document.querySelectorAll('.kepala-blok,.produk,.ai-teaser,.klien-item,.klien-besar,.paket,.pos-kotak,.pos-spek,.papan,.jujur,.langkah > div,.ai-langkah,.kartu-melayang-wrap');
     var pengamat = new IntersectionObserver(function (entri) {
       entri.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('tampil'); pengamat.unobserve(e.target); } });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });

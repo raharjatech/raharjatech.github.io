@@ -174,24 +174,24 @@ section.blok{padding:5.2rem 0}
 .qr-mini{aspect-ratio:16/10;display:grid;place-items:center;background:var(--panel-biru);padding:1.4rem}
 .qr-mini .kartu-qr{width:100%;max-width:300px}
 
-/* bukti karya */
-.karya-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem}
-.karya-item .bingkai{position:relative}
-.karya-item h3{font-size:1.5rem;margin:1.2rem 0 .4rem}
-.karya-item h3 a{text-decoration:none}
-.karya-item h3 a:hover{color:var(--biru-tua)}
-.karya-meta{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+/* bukti klien */
+.klien-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem}
+.klien-item .bingkai{position:relative}
+.klien-item h3{font-size:1.5rem;margin:1.2rem 0 .4rem}
+.klien-item h3 a{text-decoration:none}
+.klien-item h3 a:hover{color:var(--biru-tua)}
+.klien-meta{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
   font-family:"Space Mono",monospace;font-size:.74rem;font-weight:700;letter-spacing:.1em;
   text-transform:uppercase;color:var(--redup);border-top:1px solid var(--garis);
   padding-top:.7rem;margin-top:.9rem}
-.karya-item p{color:var(--isi);max-width:32rem;font-size:.99rem}
-.karya-item .tautan{display:inline-block;margin-top:1rem}
-.label-karya{font-family:"Space Mono",monospace;font-size:.68rem;font-weight:700;
+.klien-item p{color:var(--isi);max-width:32rem;font-size:.99rem}
+.klien-item .tautan{display:inline-block;margin-top:1rem}
+.label-klien{font-family:"Space Mono",monospace;font-size:.68rem;font-weight:700;
   letter-spacing:.15em;color:#fff;background:var(--biru);border-radius:999px;
   padding:.34rem .8rem;display:inline-block}
-.label-karya.navy{background:var(--panel-terang);color:var(--biru-muda);
+.label-klien.navy{background:var(--panel-terang);color:var(--biru-muda);
   box-shadow:inset 0 0 0 1px var(--garis-tegas)}
-.label-karya.tulang{background:var(--tulang);color:var(--navy)}
+.label-klien.tulang{background:var(--tulang);color:var(--navy)}
 
 /* cara kerja */
 .langkah{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3rem}
@@ -349,15 +349,15 @@ section.blok{padding:5.2rem 0}
 .caption-ilustrasi{font-family:"Space Mono",monospace;font-size:.74rem;font-weight:700;
   letter-spacing:.1em;text-transform:uppercase;color:var(--redup);margin-top:1rem}
 
-/* karya halaman penuh */
-.karya-besar{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem;
+/* klien halaman penuh */
+.klien-besar{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem;
   align-items:center;padding:3.2rem 0;border-bottom:1px solid var(--garis)}
-.karya-besar:first-child{padding-top:.5rem}
-.karya-besar.balik .bingkai-luar{order:2}
-.karya-besar h2{font-size:clamp(1.7rem,3vw,2.3rem);margin:.8rem 0 .7rem}
-.karya-besar h2 a{text-decoration:none}
-.karya-besar h2 a:hover{color:var(--biru-tua)}
-.karya-besar p{color:var(--isi);max-width:30rem}
+.klien-besar:first-child{padding-top:.5rem}
+.klien-besar.balik .bingkai-luar{order:2}
+.klien-besar h2{font-size:clamp(1.7rem,3vw,2.3rem);margin:.8rem 0 .7rem}
+.klien-besar h2 a{text-decoration:none}
+.klien-besar h2 a:hover{color:var(--biru-tua)}
+.klien-besar p{color:var(--isi);max-width:30rem}
 .spesifikasi{list-style:none;margin:1.4rem 0;border-top:1px solid var(--garis)}
 .spesifikasi li{display:flex;justify-content:space-between;gap:1.4rem;padding:.62rem 0;
   border-bottom:1px solid var(--garis);font-size:.92rem}
@@ -420,10 +420,10 @@ section.blok{padding:5.2rem 0}
   .panggung{padding-bottom:2rem}
   .panggung .hp-frame{width:118px;right:.4rem}
   .panggung .keterangan{padding-right:8.5rem}
-  .kepala-blok,.karya-grid,.pos-pilih,.kartu-panggung,.kontak-grid,.karya-besar,
+  .kepala-blok,.klien-grid,.pos-pilih,.kartu-panggung,.kontak-grid,.klien-besar,
   .hero-dalam-grid.rapat{grid-template-columns:minmax(0,1fr);gap:1.8rem}
   .kepala-blok p{justify-self:start}
-  .karya-besar.balik .bingkai-luar{order:0}
+  .klien-besar.balik .bingkai-luar{order:0}
   .strip{margin-top:3.4rem}
   .strip-in{grid-template-columns:1fr 1fr}
   .strip-in div{padding:1.2rem 1rem}
@@ -453,22 +453,22 @@ section.blok{padding:5.2rem 0}
   *{transition:none!important}
 }
 
-.karya-besar>*{min-width:0}
+.klien-besar>*{min-width:0}
 .spesifikasi li span:last-child{overflow-wrap:anywhere}
 .tautan{overflow-wrap:anywhere}
 
 .btn{color:#FFFFFF}
 .btn-garis{color:var(--tulang)}
 .btn-terang{color:var(--navy)}
-.label-karya,.paket .tag{color:#FFFFFF}
+.label-klien,.paket .tag{color:#FFFFFF}
 .merek img{filter:none}
 ::selection{color:#FFFFFF}
 
 /* C grafit + kobalt, tanpa screenshot POS */
-.panggung-karya{padding-bottom:0;min-height:660px}
-.panggung-karya .jendela-utama{width:88%;position:relative;z-index:1}
-.panggung-karya .jendela-kedua{width:64%;position:absolute;right:0;top:285px;z-index:2}
-.panggung-karya .keterangan{position:absolute;left:0;bottom:0;padding-right:0;margin:0}
+.panggung-klien{padding-bottom:0;min-height:660px}
+.panggung-klien .jendela-utama{width:88%;position:relative;z-index:1}
+.panggung-klien .jendela-kedua{width:64%;position:absolute;right:0;top:285px;z-index:2}
+.panggung-klien .keterangan{position:absolute;left:0;bottom:0;padding-right:0;margin:0}
 .pos-teks{aspect-ratio:16/10;background:var(--panel-biru);border-bottom:1px solid var(--garis);padding:1.15rem 1.25rem;display:grid;grid-template-rows:1fr 1fr}
 .pos-baris{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .pos-baris+.pos-baris{border-top:1px solid #2A3A5C}
@@ -477,15 +477,15 @@ section.blok{padding:5.2rem 0}
 .pos-baris small{display:block;color:var(--isi);font-size:.78rem;line-height:1.35}
 .pos-baris strong{font-size:1.25rem;letter-spacing:-.03em;color:#fff;white-space:nowrap}
 @media(max-width:900px){
- .panggung-karya{min-height:600px}
- .panggung-karya .jendela-utama{width:90%}
- .panggung-karya .jendela-kedua{width:68%;top:255px}
+ .panggung-klien{min-height:600px}
+ .panggung-klien .jendela-utama{width:90%}
+ .panggung-klien .jendela-kedua{width:68%;top:255px}
 }
 @media(max-width:560px){
- .panggung-karya{min-height:450px}
- .panggung-karya .jendela-utama{width:92%}
- .panggung-karya .jendela-kedua{width:72%;top:190px}
- .panggung-karya .keterangan{font-size:.66rem}
+ .panggung-klien{min-height:450px}
+ .panggung-klien .jendela-utama{width:92%}
+ .panggung-klien .jendela-kedua{width:72%;top:190px}
+ .panggung-klien .keterangan{font-size:.66rem}
  .pos-teks{aspect-ratio:auto;min-height:210px}
 }
 
@@ -518,10 +518,10 @@ section.blok{padding:5.2rem 0}
 .kartu-melayang-wrap{padding:1.4rem .6rem 1.8rem}
 .kartu-melayang{display:block;width:min(540px,94%);margin:auto;border-radius:18px;box-shadow:0 28px 55px rgba(0,0,0,.52);animation:kartuMelayang 6s ease-in-out infinite;will-change:transform}
 .kartu-melayang.kecil{width:min(310px,92%)}
-.panggung-karya .jendela-utama{animation:layangHalus 8s ease-in-out infinite}
-.panggung-karya .jendela-kedua{animation:layangHalus 7s ease-in-out -3s infinite}
-.karya-item .jendela,.karya-besar .jendela,.paket,.pos-kotak{transition:transform .25s ease,border-color .25s ease}
-.karya-item:hover .jendela,.karya-besar:hover .jendela{transform:translateY(-4px)}
+.panggung-klien .jendela-utama{animation:layangHalus 8s ease-in-out infinite}
+.panggung-klien .jendela-kedua{animation:layangHalus 7s ease-in-out -3s infinite}
+.klien-item .jendela,.klien-besar .jendela,.paket,.pos-kotak{transition:transform .25s ease,border-color .25s ease}
+.klien-item:hover .jendela,.klien-besar:hover .jendela{transform:translateY(-4px)}
 .paket:hover,.pos-kotak:hover{transform:translateY(-3px);border-color:#4A515A}
 html.siap-animasi .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
 html.siap-animasi .reveal.tampil{opacity:1;transform:none}
@@ -534,3 +534,5 @@ html.siap-animasi .reveal.tampil{opacity:1;transform:none}
 .sosmed a:focus-visible{outline:2px solid #2E6BFF;outline-offset:3px}
 .sosmed svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sosmed svg .isi-ikon{fill:currentColor;stroke:none}
+
+.tanya-harga{color:var(--biru-muda);font-weight:750;text-decoration:none;border-bottom:2px solid var(--biru);white-space:nowrap}.tanya-harga:hover{color:#fff}.pos-hp img{object-position:50% 0}.paket .angka{font-size:1.55rem}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raharjatech.biz.id/sitemap.xml
