@@ -536,3 +536,7 @@ html.siap-animasi .reveal.tampil{opacity:1;transform:none}
 .sosmed svg .isi-ikon{fill:currentColor;stroke:none}
 
 .tanya-harga{color:var(--biru-muda);font-weight:750;text-decoration:none;border-bottom:2px solid var(--biru);white-space:nowrap}.tanya-harga:hover{color:#fff}.pos-hp img{object-position:50% 0}.paket .angka{font-size:1.55rem}
+
+/* lima klien: kartu terakhir tetap seimbang */
+.klien-grid .klien-item:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 2.2rem)/2);justify-self:center}
+@media(max-width:760px){.klien-grid .klien-item:last-child:nth-child(odd){grid-column:auto;width:auto;justify-self:stretch}}
