@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dira-pos-v3-preview';
+const CACHE_NAME = 'dira-pos-v3-preview-2';
 const ASSETS = ['./', './index.html', './manifest.json', '../dira-icon-192.png', '../dira-icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,7 +14,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request).then((res) => {
       const clone = res.clone();
-      caches.open(CACHE_NAME).then((c) => c.put(e.request, clone)).catch(() => {});
+      res.ok && caches.open(CACHE_NAME).then((c) => c.put(e.request, clone)).catch(() => {});
       return res;
     }).catch(() => caches.match(e.request))
   );

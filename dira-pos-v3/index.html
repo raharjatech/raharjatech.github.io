@@ -2201,6 +2201,11 @@
   const fmtTime = (iso) => new Date(iso).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
   const esc = (s) => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
+  const TX_OUT = ['Pembelian','Pengeluaran','Uang Keluar','Retur Penjualan'];
+  const TX_IN = ['Penjualan','Uang Masuk','Pemasukan Lain','Retur Pembelian'];
+  const isOutTx = t => TX_OUT.includes(t.type);
+  const isInTx = t => TX_IN.includes(t.type);
+  function newTxId(prefix='DIRA-') { let id; do { id = prefix + Date.now().toString(36).toUpperCase().slice(-6) + Math.random().toString(36).slice(2,5).toUpperCase(); } while (db && db.txs && db.txs.some(t=>t.id===id)); return id; }
   function hasTier(req) { return TIER_RANK[db.tier || 'starter'] >= TIER_RANK[req]; }
   function requireTier(req, featureName) {
     if (hasTier(req)) return true;
@@ -2251,9 +2256,17 @@
     };
   }
 
+  function normalizeDB(d) {
+    if (!d || typeof d !== 'object' || !d.settings || typeof d.settings !== 'object') return null;
+    for (const k of ['items','txs','categories','accounts','parties','staffs']) if (!Array.isArray(d[k])) return null;
+    if (!d.categories.length) d.categories = ['Umum'];
+    d.settings = { name:'Dira POS', address:'', phone:'', paper:'58mm', footer:'Terima kasih!', ...d.settings };
+    return d;
+  }
   function init() {
     const raw = localStorage.getItem(STORE_KEY);
-    db = raw ? JSON.parse(raw) : getDummyDB();
+    try { db = raw ? normalizeDB(JSON.parse(raw)) : getDummyDB(); } catch(e) { db = null; }
+    if (!db) { if (raw) localStorage.setItem(STORE_KEY + '_rusak_backup', raw); db = getDummyDB(); }
     if (!db.accounts) db.accounts = [];
     if (!db.accounts.some(a => a.id === 'acc_cash')) db.accounts.unshift({ id: 'acc_cash', name: 'Cash', balance: 0 });
     if (!db.accounts.some(a => a.id === 'acc_qris')) db.accounts.push({ id: 'acc_qris', name: 'QRIS', balance: 0 });
@@ -2448,7 +2461,7 @@
       return;
     }
     el.innerHTML = list.map(p => `
-      <div class="ml-row" onclick="selectPartyForQE('${esc(p.name).replace(/'/g, "\\'")}')">
+      <div class="ml-row" onclick="selectPartyForQEById('${p.id}')">
         <div class="ml-left">
           <div class="inv-avatar">${esc(p.name.slice(0,2).toUpperCase())}</div>
           <div>
@@ -2461,6 +2474,7 @@
     `).join('');
   }
 
+  function selectPartyForQEById(id) { const p=db.parties.find(x=>x.id===id); if(p) selectPartyForQE(p.name); }
   function selectPartyForQE(name) {
     if (partyPickerTarget === 'confirm') setCSParty(name);
     else setQEParty(name);
@@ -2521,8 +2535,8 @@
       try {
         const expr = calcStr.replace(/×/g,'*').replace(/÷/g,'/');
         document.getElementById('calcExpr').textContent = calcStr + ' =';
-        calcStr = String(Math.max(0, Math.round(Function('"use strict";return ('+expr+')')())));
-      } catch(e) { showToast('Hitungan tidak valid'); }
+        const _r = Function('"use strict";return ('+expr+')')(); if (!isFinite(_r)) throw new Error('invalid'); calcStr = String(Math.max(0, Math.round(_r)));
+      } catch(e) { calcStr = '0'; showToast('Hitungan tidak valid'); }
     } else {
       if (calcStr === '0' && !['+','-','×','÷'].includes(k)) calcStr = (k==='00'||k==='000') ? '0' : k;
       else calcStr += k;
@@ -2541,7 +2555,7 @@
     const isOut = ['Pembelian', 'Pengeluaran', 'Retur Penjualan'].includes(qeType);
     const noteVal = document.getElementById('qeNote').value.trim();
     const tx = {
-      id: (isQuote ? 'QT-' : 'DIRA-') + String(Date.now()).slice(-5),
+      id: newTxId(isQuote ? 'QT-' : 'DIRA-'),
       type: qeType, date: new Date().toISOString(),
       party: document.getElementById('qeParty').value,
       staff: getActiveStaffName(),
@@ -2657,7 +2671,7 @@
   function openConfirmSalePage() {
     if (!cart.length) return showToast('Pilih minimal 1 item');
     csDiscount = 0; csTax = 0; csExtra = 0;
-    document.getElementById('csInvNo').textContent = 'DIRA-' + String(Date.now()).slice(-5);
+    document.getElementById('csInvNo').textContent = newTxId();
     document.getElementById('csDate').textContent = fmtDate(new Date().toISOString());
     setCSParty('Penjualan Tunai');
     const csAccs = hasTier('bisnis') ? db.accounts : db.accounts.filter(a => a.id === 'acc_cash');
@@ -2683,7 +2697,7 @@
     const raw = prompt(labels[kind] + ':', cur || '');
     if (raw === null) return;
     const val = Math.max(0, parseInt(raw.replace(/[^0-9]/g, ''), 10) || 0);
-    if (kind === 'discount') csDiscount = val;
+    if (kind === 'discount') csDiscount = Math.min(val, cart.reduce((s,x)=>s+x.qty*x.price,0));
     if (kind === 'tax') csTax = val;
     if (kind === 'extra') csExtra = val;
     renderConfirmSaleTotals();
@@ -2707,6 +2721,7 @@
   }
 
   function finalizeConfirmSale(shouldPrint) {
+    if (!cart.length) return showToast('Pilih minimal 1 item');
     if (!checkDemoLimit()) return;
     const sub = cart.reduce((s,x)=>s+x.qty*x.price, 0);
     const grand = Math.max(0, sub - csDiscount + csTax + csExtra);
@@ -2748,7 +2763,8 @@
     const item = db.items.find(x => x.id === id);
     if (!item) return;
     let c = cart.find(x => x.id === id);
-    if (!c && d > 0) cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+    if (d > 0 && hasTier('bisnis') && item.type === 'Produk' && (c ? c.qty : 0) + d > Number(item.stock || 0)) return showToast(Number(item.stock||0) > 0 ? `Stok tinggal ${item.stock} ${item.unit||'PCS'}` : 'Stok habis');
+    if (!c && d > 0) cart.push({ id: item.id, name: item.name, price: item.price, cost: Number(item.cost||0), qty: 1 });
     else if (c) { c.qty += d; if (c.qty <= 0) cart = cart.filter(x => x.id !== id); }
     renderFastPOS(); updatePOSFooter();
   }
@@ -2762,6 +2778,7 @@
   }
 
   function openCheckoutModal() {
+    if (!cart.length) return showToast('Pilih minimal 1 item');
     const tot = cart.reduce((s,x)=>s+x.qty*x.price, 0);
     document.getElementById('chkTotal').textContent = rp(tot);
     document.getElementById('chkPaid').value = tot;
@@ -2777,13 +2794,14 @@
     document.getElementById('chkChange').textContent = paid >= tot ? rp(paid - tot) : 'Kurang ' + rp(tot - paid);
   }
   function completeFastPOS() {
+    if (!cart.length) return showToast('Pilih minimal 1 item');
     if (!checkDemoLimit()) return;
     const tot = cart.reduce((s,x)=>s+x.qty*x.price, 0);
     const paid = parseInt(document.getElementById('chkPaid').value, 10) || 0;
     if (paid < tot) return showToast('Uang diterima kurang');
     const accId = document.getElementById('chkAccount').value;
     const tx = {
-      id: 'DIRA-' + String(Date.now()).slice(-5),
+      id: newTxId(),
       type: 'Penjualan', date: new Date().toISOString(),
       party: document.getElementById('chkParty').value,
       staff: getActiveStaffName(),
@@ -2819,7 +2837,7 @@
     const el = document.getElementById('txListContainer');
     if (!list.length) { el.innerHTML = `<div style="text-align:center;padding:28px;color:var(--text-3);">Belum ada transaksi.</div>`; return; }
     el.innerHTML = list.map(t => {
-      const isOut = t.type==='Pembelian'||t.type==='Pengeluaran';
+      const isOut = isOutTx(t);
       return `<div class="ml-row" onclick="openReceiptById('${t.id}')">
         <div class="ml-left">
           <div>
@@ -3111,7 +3129,7 @@
 
     const isOut = ['Pembelian', 'Pengeluaran', 'Uang Keluar', 'Retur Penjualan'].includes(type);
     const tx = {
-      id: (type === 'Penawaran' ? 'QT-' : 'DIRA-') + String(Date.now()).slice(-5),
+      id: newTxId(type === 'Penawaran' ? 'QT-' : 'DIRA-'),
       type,
       date: new Date().toISOString(),
       party: partyName,
@@ -3174,13 +3192,13 @@
   function addCategory() {
     const val = document.getElementById('newCatName').value.trim();
     if (!val) return showToast('Ketik nama kategori');
-    if (db.categories.includes(val)) return showToast('Kategori sudah ada');
+    if (db.categories.some(c=>c.toLowerCase()===val.toLowerCase())) return showToast('Kategori sudah ada');
     db.categories.push(val); document.getElementById('newCatName').value = '';
     saveDB(); renderCatList(); renderAll(); showToast('Kategori ditambahkan');
   }
   function deleteCategory(idx) {
     if (!confirm('Hapus kategori ini?')) return;
-    db.categories.splice(idx, 1); saveDB(); renderCatList(); renderAll(); showToast('Kategori dihapus');
+    const removed = db.categories.splice(idx, 1)[0]; db.items.forEach(i=>{ if(i.category===removed) i.category=db.categories[0]; }); saveDB(); renderCatList(); renderAll(); showToast('Kategori dihapus');
   }
 
   function openItemModal(id = null) {
@@ -3217,6 +3235,10 @@
     const name = document.getElementById('itemName').value.trim();
     const price = parseInt(document.getElementById('itemPrice').value, 10);
     if (!name || isNaN(price)) return showToast('Lengkapi nama & harga');
+    const _cost = parseInt(document.getElementById('itemCost').value, 10) || 0;
+    const _stock = parseInt(document.getElementById('itemStock').value, 10) || 0;
+    if (price <= 0 || _cost < 0 || _stock < 0) return showToast('Harga harus lebih dari 0, modal & stok tidak boleh negatif');
+    if (db.items.some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) return showToast('Nama item sudah ada');
     const obj = {
       name, category: document.getElementById('itemCat').value, type: document.getElementById('itemType').value,
       price, cost: parseInt(document.getElementById('itemCost').value, 10) || 0,
@@ -3232,7 +3254,7 @@
   function deleteItem() {
     const id = document.getElementById('editItemId').value;
     if (!id || !confirm('Hapus item ini?')) return;
-    db.items = db.items.filter(x => x.id !== id);
+    db.items = db.items.filter(x => x.id !== id); cart = cart.filter(x => x.id !== id);
     saveDB(); closeModal('itemModal'); renderAll(); showToast('Item dihapus');
   }
 
@@ -3549,6 +3571,7 @@
     const s = document.getElementById('rpCustomStart').value;
     const e = document.getElementById('rpCustomEnd').value;
     if (!s || !e) return showToast('Pilih tanggal awal & akhir');
+    if (s > e) return showToast('Tanggal awal tidak boleh setelah tanggal akhir');
     repCustomStart = s; repCustomEnd = e; repPeriod = 'custom';
     closeModal('periodModal'); renderReportDetail();
   }
@@ -3600,7 +3623,7 @@
   function renderTxRowsHTML(list) {
     if (!list.length) return repEmptyHTML();
     return `<div class="card menu-list">${list.map(t => {
-      const isOut = t.type==='Pembelian' || t.type==='Pengeluaran' || t.type==='Retur Penjualan';
+      const isOut = isOutTx(t);
       const acc = db.accounts.find(a => a.id === t.accountId);
       const itemSummary = (t.items||[]).map(i => `${i.name} (${i.qty}x)`).join(', ');
       return `<div class="ml-row" onclick="openReceiptById('${t.id}')">
@@ -3644,8 +3667,8 @@
       pTxs.forEach(t => {
         const dk = fmtDate(t.date);
         if (!grouped[dk]) grouped[dk] = { date: dk, inSum: 0, outSum: 0, txs: [] };
-        const isOut = t.type==='Pembelian'||t.type==='Pengeluaran';
-        if (isOut) grouped[dk].outSum += t.total; else grouped[dk].inSum += t.total;
+        const isOut = isOutTx(t);
+        if (isOut) grouped[dk].outSum += t.total; else if (isInTx(t)) grouped[dk].inSum += t.total;
         grouped[dk].txs.push(t);
       });
       const days = Object.values(grouped);
@@ -3662,7 +3685,7 @@
             <div><div style="color:var(--text-2);">Bersih</div><div class="num" style="font-weight:600;color:var(--navy-900);">${rp(d.inSum - d.outSum)}</div></div>
           </div>
           <div class="menu-list">${d.txs.map(t => {
-            const isOut = t.type==='Pembelian'||t.type==='Pengeluaran';
+            const isOut = isOutTx(t);
             return `<div class="ml-row" style="padding:8px 0;" onclick="openReceiptById('${t.id}')">
               <div><div style="font-size:13px;font-weight:600;">${esc(t.party)} <span style="font-weight:500;color:var(--text-2);">(${t.type})</span></div><div style="font-size:11px;color:var(--text-3);">${t.id} • ${fmtTime(t.date)}</div></div>
               <div class="num" style="font-size:13.5px;font-weight:600;color:${isOut?'var(--red-600)':'var(--navy-900)'};">${isOut?'-':'+'}${rp(t.total)}</div>
@@ -3672,8 +3695,8 @@
       `).join('');
 
     } else if (key === 'semuatransaksi') {
-      const inSum = pTxs.filter(t=>t.type==='Penjualan'||t.type==='Uang Masuk').reduce((s,t)=>s+t.total,0);
-      const outSum = pTxs.filter(t=>t.type==='Pembelian'||t.type==='Pengeluaran').reduce((s,t)=>s+t.total,0);
+      const inSum = pTxs.filter(isInTx).reduce((s,t)=>s+t.total,0);
+      const outSum = pTxs.filter(isOutTx).reduce((s,t)=>s+t.total,0);
       lastReportExportRows = [['No Struk','Tipe','Tanggal','Pihak','Staf','Total'], ...pTxs.map(t=>[t.id, t.type, fmtDate(t.date), t.party, t.staff||'Owner / Admin', t.total])];
       body.innerHTML = (pTxs.length ? `
         <div class="rep-summary-grid">
@@ -3689,7 +3712,7 @@
       let hpp = 0;
       salesTxs.forEach(t => (t.items||[]).forEach(it => {
         const prod = db.items.find(x => x.id === it.id || x.name === it.name);
-        if (prod && prod.cost) hpp += Number(prod.cost) * Number(it.qty || 1);
+        const c = (it.cost !== undefined && it.cost !== null) ? Number(it.cost) : Number(prod?.cost || 0); hpp += c * Number(it.qty || 1);
       }));
       const buyCost = pTxs.filter(t => t.type === 'Pembelian').reduce((s,t)=>s+t.total, 0);
       const opExp = pTxs.filter(t => t.type === 'Pengeluaran').reduce((s,t)=>s+t.total, 0);
@@ -3718,7 +3741,7 @@
         const pn = t.party || 'Umum';
         if (!map[pn]) map[pn] = { name: pn, count: 0, inSum: 0, outSum: 0 };
         map[pn].count++;
-        if (t.type==='Pembelian'||t.type==='Pengeluaran') map[pn].outSum += t.total; else map[pn].inSum += t.total;
+        if (isOutTx(t)) map[pn].outSum += t.total; else if (isInTx(t)) map[pn].inSum += t.total;
       });
       const rows = Object.values(map).sort((a,b)=>(b.inSum+b.outSum)-(a.inSum+a.outSum));
       lastReportExportRows = [['Nama Pihak','Transaksi','Masuk','Keluar'], ...rows.map(r=>[r.name, r.count, r.inSum, r.outSum])];
@@ -3737,8 +3760,8 @@
     } else if (key === 'kas') {
       const cashAcc = db.accounts.find(a => a.id === 'acc_cash') || { name:'Cash', balance:0 };
       const list = pTxs.filter(t => !t.accountId || t.accountId === 'acc_cash');
-      const inSum = list.filter(t=>t.type==='Penjualan'||t.type==='Uang Masuk').reduce((s,t)=>s+t.total,0);
-      const outSum = list.filter(t=>t.type==='Pembelian'||t.type==='Pengeluaran').reduce((s,t)=>s+t.total,0);
+      const inSum = list.filter(isInTx).reduce((s,t)=>s+t.total,0);
+      const outSum = list.filter(isOutTx).reduce((s,t)=>s+t.total,0);
       lastReportExportRows = [['No Struk','Tanggal','Tipe','Pihak','Total'], ...list.map(t=>[t.id, fmtDate(t.date), t.type, t.party, t.total])];
       body.innerHTML = `
         <div class="rep-summary-grid">
@@ -3966,6 +3989,9 @@
       <div class="r-hr"></div>
       ${(tx.items||[]).map(i=>`<div>${esc(i.name)}</div><div class="r-row"><span>${i.qty} x ${Number(i.price).toLocaleString('id-ID')}</span><span>${Number(i.qty*i.price).toLocaleString('id-ID')}</span></div>`).join('')}
       <div class="r-hr"></div>
+      ${tx.discount?`<div class="r-row"><span>Diskon</span><span>-${rp(tx.discount)}</span></div>`:''}
+      ${tx.tax?`<div class="r-row"><span>Pajak</span><span>${rp(tx.tax)}</span></div>`:''}
+      ${tx.extra?`<div class="r-row"><span>Biaya Tambahan</span><span>${rp(tx.extra)}</span></div>`:''}
       <div class="r-row r-bold"><span>TOTAL</span><span>${rp(tx.total)}</span></div>
       <div class="r-row"><span>Bayar</span><span>${rp(tx.paid)}</span></div>
       <div class="r-row"><span>Kembali</span><span>${rp(tx.change)}</span></div>
@@ -4021,7 +4047,7 @@
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
     r.onload = (ev) => {
-      try { const d = JSON.parse(ev.target.result); if (!d.items||!d.txs) throw 0; db = d; saveDB(); renderAll(); showToast('Data dipulihkan'); }
+      try { const d = normalizeDB(JSON.parse(ev.target.result)); if (!d) throw 0; db = d; saveDB(); renderAll(); showToast('Data dipulihkan'); }
       catch { showToast('File backup tidak valid'); }
     };
     r.readAsText(f); e.target.value = '';
@@ -4224,10 +4250,7 @@
     if (!clean || !clean.includes('@')) return showToast('Masukkan alamat email Google yang valid');
     db.settings.googleEmail = clean;
     saveDB();
-    localStorage.setItem('dirapos_logged_in_v33', '1');
-    document.getElementById('loginScreen').classList.remove('open');
-    renderAll();
-    showToast('Masuk sebagai ' + clean);
+    showToast('Email Google ditautkan. Masukkan PIN untuk masuk.');
   }
 
   function logoutApp() {
@@ -4291,10 +4314,11 @@
       if (!name) continue;
       const category = (cols[1] || 'Umum').trim() || 'Umum';
       const type = ((cols[2] || 'Produk').trim().toLowerCase() === 'jasa') ? 'Jasa' : 'Produk';
-      const price = parseInt(String(cols[3] || '0').replace(/[^0-9]/g, ''), 10) || 0;
-      const cost = parseInt(String(cols[4] || '0').replace(/[^0-9]/g, ''), 10) || 0;
-      const stock = parseInt(String(cols[5] || '0').replace(/[^0-9]/g, ''), 10) || 0;
+      const price = parseInt(String(cols[3] || '0').replace(/[^0-9-]/g, ''), 10) || 0;
+      const cost = parseInt(String(cols[4] || '0').replace(/[^0-9-]/g, ''), 10) || 0;
+      const stock = parseInt(String(cols[5] || '0').replace(/[^0-9-]/g, ''), 10) || 0;
       const unit = (cols[6] || 'PCS').trim() || 'PCS';
+      if (price <= 0 || cost < 0 || stock < 0) continue;
 
       if (!db.categories.includes(category)) db.categories.push(category);
       const existing = db.items.find(x => x.name.toLowerCase() === name.toLowerCase());
@@ -4519,7 +4543,7 @@
     const all = [...filtered, ...itemHits];
     document.getElementById('cmdResults').innerHTML = all.length ? all.map(a => `
       <div class="cmd-item" onclick="${a.fn}">
-        <div><div style="font-size:13.5px;font-weight:600;">${a.lbl}</div><div style="font-size:11.5px;color:var(--text-2);">${a.sub}</div></div>
+        <div><div style="font-size:13.5px;font-weight:600;">${esc(a.lbl)}</div><div style="font-size:11.5px;color:var(--text-2);">${esc(a.sub)}</div></div>
         <span style="color:var(--text-3);">↵</span>
       </div>
     `).join('') : `<div style="text-align:center;padding:24px;color:var(--text-3);font-size:13px;">Tidak ada hasil untuk "${esc(q)}"</div>`;
