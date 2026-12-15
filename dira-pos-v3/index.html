@@ -964,7 +964,7 @@
       <select id="lsStaffSelect" class="input" style="font-weight:600;"></select>
     </div>
     <div class="form-group">
-      <label class="form-label">PIN Kasir (Default: 0000)</label>
+      <label class="form-label">PIN Kasir</label>
       <input type="password" inputmode="numeric" maxlength="6" id="lsPinInput" class="input num" placeholder="Masukkan PIN..." onkeydown="if(event.key==='Enter') doAppLogin()" />
     </div>
     <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);margin-bottom:14px;cursor:pointer;">
@@ -1363,12 +1363,37 @@
     </div>
     <input type="hidden" id="qeParty" value="Penjualan Tunai" />
     <input type="text" id="qeNote" class="input" placeholder="Catatan singkat (opsional)..." />
-    <div class="calc-display">
+    <div id="qeItemFields" style="display:none;margin-top:12px;">
+      <div class="form-group" id="qeSourceGroup">
+        <label class="form-label">Nota Asal (opsional)</label>
+        <select id="qeSourceTx" class="input" onchange="renderQEItems()"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Produk</label>
+        <select id="qeItem" class="input" onchange="updateQEItemDefaults()"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Jumlah</label>
+          <input type="number" id="qeQty" class="input num" min="0" step="any" value="1" oninput="updateQETotal()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="qeUnitLabel">Harga Modal / Unit (Rp)</label>
+          <input type="number" id="qeUnitPrice" class="input num" min="0" step="any" oninput="updateQETotal()" />
+        </div>
+      </div>
+      <div id="qeItemInfo" style="font-size:12px;color:var(--text-2);margin:-2px 0 10px;"></div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:13px 15px;">
+        <span style="font-size:13.5px;font-weight:600;">Total</span>
+        <span class="num" id="qeItemTotal" style="font-size:18px;font-weight:600;">Rp 0</span>
+      </div>
+    </div>
+    <div class="calc-display" id="qeCalcDisplay">
       <div class="calc-expr num" id="calcExpr"></div>
       <div class="calc-val num" id="calcVal">0</div>
     </div>
     <button class="btn btn-primary btn-block" id="qeSubmitBtn" onclick="submitQuickEntry()">Catat Penjualan</button>
-    <div class="calc-grid">
+    <div class="calc-grid" id="qeCalcGrid">
       <button class="calc-key op" onclick="calcKey('AC')">AC</button>
       <button class="calc-key op" onclick="calcKey('000')">000</button>
       <button class="calc-key op" onclick="calcKey('÷')">÷</button>
@@ -1670,6 +1695,10 @@
         <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveLiveSyncConfig()">Simpan Pengaturan</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="testLiveSyncWebhook()">Tes Kirim Data</button>
       </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 14px;">
+        <div id="liveSyncQueueStatus" style="font-size:12px;color:var(--text-2);"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="flushLiveSyncQueue(true)">Kirim Ulang Antrean</button>
+      </div>
 
       <div style="border-top:1px solid var(--border);padding-top:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -1950,6 +1979,7 @@
     </div>
     <div class="modal-footer" style="flex-direction:column;gap:8px;">
       <button class="btn btn-primary btn-block" id="btnConvertQuote" style="display:none;" onclick="convertQuoteToSale()">✅ Deal! Ubah jadi Penjualan</button>
+      <button class="btn btn-danger btn-block" id="btnVoidTx" style="display:none;" onclick="openVoidTxModal()">Batalkan Transaksi</button>
       <div style="display:flex;gap:10px;width:100%;">
         <button class="btn btn-navy" style="flex:1;" onclick="window.print()">Cetak Thermal</button>
         <button class="btn btn-green" style="flex:1;" onclick="shareWA()">Kirim WA</button>
@@ -2058,7 +2088,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">PIN Login (4-6 Angka)</label>
-          <input type="password" inputmode="numeric" maxlength="6" id="stPin" class="input num" placeholder="1234" />
+          <input type="password" inputmode="numeric" maxlength="6" id="stPin" class="input num" placeholder="4-6 angka" />
         </div>
       </div>
     </div>
@@ -2090,6 +2120,32 @@
       <button class="btn btn-outline" onclick="closeModal('staffLoginModal')">Batal</button>
       <button class="btn btn-primary" style="flex:1;" onclick="submitStaffLogin()">Masuk</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL: WAJIB GANTI PIN OWNER -->
+<div class="modal-overlay" id="forcePinModal" style="z-index:300;">
+  <div class="modal-sheet" style="max-width:400px;">
+    <div class="modal-header"><h3 style="margin:0;font-size:16px;font-weight:600;">Buat PIN Owner Baru</h3></div>
+    <div class="modal-body">
+      <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-2);line-height:1.5;">PIN awal tidak boleh terus dipakai. Buat PIN baru 4-6 angka untuk melanjutkan.</p>
+      <div class="form-group"><label class="form-label">PIN Baru</label><input type="password" inputmode="numeric" maxlength="6" id="forcePinNew" class="input num" placeholder="4-6 angka" /></div>
+      <div class="form-group"><label class="form-label">Ulangi PIN Baru</label><input type="password" inputmode="numeric" maxlength="6" id="forcePinConfirm" class="input num" placeholder="4-6 angka" onkeydown="if(event.key==='Enter') submitForcedPinChange()" /></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" style="flex:1;" onclick="submitForcedPinChange()">Simpan PIN &amp; Lanjut</button></div>
+  </div>
+</div>
+
+<!-- MODAL: BATAL TRANSAKSI -->
+<div class="modal-overlay" id="voidTxModal">
+  <div class="modal-sheet" style="max-width:420px;">
+    <div class="modal-header"><h3 style="margin:0;font-size:16px;font-weight:600;">Batalkan Transaksi?</h3><button class="sp-back" onclick="closeModal('voidTxModal')">✕</button></div>
+    <div class="modal-body">
+      <p id="voidTxSummary" style="margin:0 0 14px;font-size:13.5px;color:var(--text-2);line-height:1.5;"></p>
+      <div class="form-group"><label class="form-label">Alasan (opsional)</label><input type="text" id="voidTxReason" class="input" placeholder="Contoh: salah input" /></div>
+      <p style="margin:0;font-size:12px;color:var(--text-2);">Transaksi tetap tersimpan sebagai BATAL, saldo dan stok dikembalikan, dan tidak masuk laporan.</p>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('voidTxModal')">Kembali</button><button class="btn btn-danger" style="flex:1;" onclick="confirmVoidTx()">Ya, Batalkan</button></div>
   </div>
 </div>
 
@@ -2205,7 +2261,75 @@
   const TX_IN = ['Penjualan','Uang Masuk','Pemasukan Lain','Retur Pembelian'];
   const isOutTx = t => TX_OUT.includes(t.type);
   const isInTx = t => TX_IN.includes(t.type);
-  function newTxId(prefix='DIRA-') { let id; do { id = prefix + Date.now().toString(36).toUpperCase().slice(-6) + Math.random().toString(36).slice(2,5).toUpperCase(); } while (db && db.txs && db.txs.some(t=>t.id===id)); return id; }
+  const isVoidTx = t => !!(t && (t.voided || t.status === 'BATAL'));
+  const activeTxs = (list) => (list || (db && db.txs) || []).filter(t => !isVoidTx(t));
+  const DEFAULT_OWNER_PIN = '0000';
+  function _sha256(str) {
+    const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const bytes=[...new TextEncoder().encode(String(str))], bitLen=bytes.length*8;
+    bytes.push(0x80); while ((bytes.length % 64) !== 56) bytes.push(0);
+    for (let i=7;i>=0;i--) bytes.push(Math.floor(bitLen / Math.pow(2,i*8)) & 255);
+    const rr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+    for (let c=0;c<bytes.length;c+=64) {
+      const w=new Array(64);
+      for (let i=0;i<16;i++) w[i]=((bytes[c+i*4]<<24)|(bytes[c+i*4+1]<<16)|(bytes[c+i*4+2]<<8)|bytes[c+i*4+3])>>>0;
+      for (let i=16;i<64;i++) { const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3), s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0; }
+      let [a,b,cc,d,e,f,g,h]=H;
+      for (let i=0;i<64;i++) {
+        const S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^((~e)&g), t1=(h+S1+ch+K[i]+w[i])>>>0;
+        const S0=rr(a,2)^rr(a,13)^rr(a,22), maj=(a&b)^(a&cc)^(b&cc), t2=(S0+maj)>>>0;
+        h=g; g=f; f=e; e=(d+t1)>>>0; d=cc; cc=b; b=a; a=(t1+t2)>>>0;
+      }
+      H=[a,b,cc,d,e,f,g,h].map((x,i)=>(x+H[i])>>>0);
+    }
+    return H.map(x=>x.toString(16).padStart(8,'0')).join('');
+  }
+  function _pinSalt() { const a=new Uint8Array(16); if (crypto.getRandomValues) crypto.getRandomValues(a); else a.forEach((_,i)=>a[i]=Math.floor(Math.random()*256)); return [...a].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  function _hashPin(pin, salt) { let h=_sha256(salt+'|'+pin); for (let i=0;i<5000;i++) h=_sha256(h+'|'+salt); return h; }
+  function setStaffPin(st, pin, mustChange=false) { st.pinSalt=_pinSalt(); st.pinHash=_hashPin(pin,st.pinSalt); st.pinMustChange=!!mustChange; delete st.pin; }
+  function verifyStaffPin(st, pin) {
+    if (!st) return false;
+    if (st.pinHash && st.pinSalt) return _hashPin(pin,st.pinSalt)===st.pinHash;
+    return st.pin !== undefined && String(st.pin)===String(pin);
+  }
+  function migrateStaffPins() { (db.staffs||[]).forEach(st=>{ if (st.pin !== undefined) setStaffPin(st,String(st.pin),st.id==='st_owner'&&String(st.pin)===DEFAULT_OWNER_PIN); }); }
+  function txLineItem(line) {
+    if (!line) return null;
+    return db.items.find(i=>i.id===(line.itemId||line.id)) || db.items.find(i=>i.name===line.name) || null;
+  }
+  function applyStockMovement(m, direction=1) {
+    const it=db.items.find(i=>i.id===m.itemId); if(!it) return false;
+    const delta=Number(m.qtyDelta||0)*direction, before=Number(it.stock||0), after=before+delta;
+    if (after<0) return false;
+    if (m.kind==='purchase' && after>0) {
+      const unit=Number(m.costUnit||0);
+      it.cost = delta>0 && before<=0 ? unit : Math.max(0, Math.round((before*Number(it.cost||0)+delta*unit)/after));
+    }
+    it.stock=after; return true;
+  }
+  function canApplyStockMovements(movements, direction=1) {
+    const sim={};
+    for (const m of (movements||[])) {
+      const it=db.items.find(i=>i.id===m.itemId); if(!it) continue;
+      if (sim[it.id]===undefined) sim[it.id]=Number(it.stock||0);
+      sim[it.id]+=Number(m.qtyDelta||0)*direction;
+      if (sim[it.id]<0) return false;
+    }
+    return true;
+  }
+  function txStockMovements(tx) {
+    if (Array.isArray(tx.stockMovements)) return tx.stockMovements;
+    if (tx.type==='Penjualan') return (tx.items||[]).filter(l=>l.id).map(l=>{const it=txLineItem(l);return it&&it.type==='Produk'?{itemId:it.id,qtyDelta:-Number(l.qty||0),costUnit:Number(l.cost ?? it.cost ?? 0),kind:'sale'}:null;}).filter(Boolean);
+    return [];
+  }
+  function txBalanceDelta(tx) {
+    if (tx.balanceDelta !== undefined && tx.balanceDelta !== null && Number.isFinite(Number(tx.balanceDelta))) return Number(tx.balanceDelta);
+    if (tx.type==='Penawaran') return 0;
+    return isOutTx(tx) ? -Number(tx.total||0) : Number(tx.total||0);
+  }
+  let _txIdCounter=0;
+  function newTxId(prefix='DIRA-') { let id; do { _txIdCounter=(_txIdCounter+1)%46656; id=prefix+Date.now().toString(36).toUpperCase().slice(-6)+_txIdCounter.toString(36).toUpperCase().padStart(3,'0')+Math.random().toString(36).slice(2,6).toUpperCase(); } while(db&&db.txs&&db.txs.some(t=>t.id===id)); return id; }
   function hasTier(req) { return TIER_RANK[db.tier || 'starter'] >= TIER_RANK[req]; }
   function requireTier(req, featureName) {
     if (hasTier(req)) return true;
@@ -2261,6 +2385,7 @@
     for (const k of ['items','txs','categories','accounts','parties','staffs']) if (!Array.isArray(d[k])) return null;
     if (!d.categories.length) d.categories = ['Umum'];
     d.settings = { name:'Dira POS', address:'', phone:'', paper:'58mm', footer:'Terima kasih!', ...d.settings };
+    if (!Array.isArray(d.liveSyncQueue)) d.liveSyncQueue = [];
     return d;
   }
   function init() {
@@ -2279,6 +2404,8 @@
       if (db.settings.name === 'Velo Store Demo') db.settings.name = 'Dira Store Demo';
       if (db.settings.footer && db.settings.footer.includes('Velo POS')) db.settings.footer = db.settings.footer.replace(/Velo POS/g, 'Dira POS');
     }
+    if (!Array.isArray(db.liveSyncQueue)) db.liveSyncQueue = [];
+    migrateStaffPins();
     saveDB();
     renderAll();
   }
@@ -2328,7 +2455,7 @@
     const lsSub = document.getElementById('liveSyncStatusSub');
     if (lsSub) {
       const enabled = !!(db.settings && db.settings.liveSyncEnabled && db.settings.liveSyncWebhook);
-      lsSub.textContent = enabled ? 'Aktif: Otomatis kirim transaksi ke Sheets' : 'Pantau transaksi real-time dari HP/Laptop Owner';
+      lsSub.textContent = enabled ? ((db.liveSyncQueue||[]).length ? `Aktif • ${db.liveSyncQueue.length} menunggu terkirim` : 'Aktif: Otomatis kirim transaksi ke Sheets') : 'Pantau transaksi real-time dari HP/Laptop Owner';
     }
     renderBeranda();
     renderTxList();
@@ -2339,7 +2466,7 @@
   // --- BERANDA ---
   function renderBeranda() {
     const now = new Date();
-    const mTxs = db.txs.filter(t => { const d = new Date(t.date); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); });
+    const mTxs = activeTxs().filter(t => { const d = new Date(t.date); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear(); });
     const salesSum = mTxs.filter(t => t.type==='Penjualan').reduce((s,t)=>s+t.total, 0);
     const inSum = mTxs.filter(t => ['Penjualan','Uang Masuk','Pemasukan Lain','Retur Pembelian'].includes(t.type)).reduce((s,t)=>s+t.total, 0);
     const buySum = mTxs.filter(t => t.type==='Pembelian').reduce((s,t)=>s+t.total, 0);
@@ -2395,8 +2522,8 @@
     for (let i = 6; i >= 0; i--) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const ds = d.toDateString();
-      const dIn = db.txs.filter(t => new Date(t.date).toDateString()===ds && ['Penjualan','Uang Masuk','Pemasukan Lain','Retur Pembelian'].includes(t.type)).reduce((s,t)=>s+t.total, 0);
-      const dOut = db.txs.filter(t => new Date(t.date).toDateString()===ds && ['Pembelian','Pengeluaran','Retur Penjualan'].includes(t.type)).reduce((s,t)=>s+t.total, 0);
+      const dIn = activeTxs().filter(t => new Date(t.date).toDateString()===ds && ['Penjualan','Uang Masuk','Pemasukan Lain','Retur Pembelian'].includes(t.type)).reduce((s,t)=>s+t.total, 0);
+      const dOut = activeTxs().filter(t => new Date(t.date).toDateString()===ds && ['Pembelian','Pengeluaran','Uang Keluar','Retur Penjualan'].includes(t.type)).reduce((s,t)=>s+t.total, 0);
       totIn += dIn; totOut += dOut;
       maxVal = Math.max(maxVal, dIn, dOut);
       days.push({ lbl: d.toLocaleDateString('id-ID', { day:'2-digit', month:'short' }).split(' ')[0], dIn, dOut });
@@ -2415,7 +2542,7 @@
   }
 
   // --- ENTRI CEPAT (CALCULATOR) ---
-  function openQuickEntry(type) {
+  function openQuickEntry(type, partyName) {
     if (['Pembelian','Pengeluaran','Pemasukan Lain','Retur Penjualan','Retur Pembelian'].includes(type) && !requireTier('bisnis', type)) return;
     if (type==='Penawaran' && !requireTier('profesional', 'Penawaran (Quotation)')) return;
     qeType = type; calcStr = '0';
@@ -2423,9 +2550,10 @@
     document.getElementById('calcVal').textContent = '0';
     document.getElementById('qeNote').value = '';
     renderQETabs();
-    setQEParty('Penjualan Tunai');
+    setQEParty(partyName || 'Penjualan Tunai');
     const qeAccs = hasTier('bisnis') ? db.accounts : db.accounts.filter(a => a.id === 'acc_cash');
     document.getElementById('qeAccount').innerHTML = qeAccs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    renderQEItemFields();
     document.getElementById('spQuickEntry').classList.add('open');
   }
 
@@ -2513,6 +2641,73 @@
     }
   }
 
+
+  const QE_ITEM_TYPES = ['Pembelian','Retur Penjualan','Retur Pembelian'];
+  function qeSourceCandidates() {
+    if (qeType==='Retur Penjualan') return activeTxs().filter(t=>t.type==='Penjualan'&&(t.items||[]).some(l=>{const it=txLineItem(l);return it&&it.type==='Produk';}));
+    if (qeType==='Retur Pembelian') return activeTxs().filter(t=>t.type==='Pembelian'&&(t.items||[]).some(l=>(l.id||l.itemId)&&txLineItem(l)));
+    return [];
+  }
+  function renderQEItemFields() {
+    const isItem=QE_ITEM_TYPES.includes(qeType);
+    document.getElementById('qeItemFields').style.display=isItem?'block':'none';
+    document.getElementById('qeCalcDisplay').style.display=isItem?'none':'';
+    document.getElementById('qeCalcGrid').style.display=isItem?'none':'';
+    if(!isItem) return;
+    document.getElementById('qeSourceGroup').style.display=qeType!=='Pembelian'?'':'none';
+    document.getElementById('qeUnitLabel').textContent=qeType==='Retur Penjualan'?'Nilai Refund / Unit (Rp)':'Harga Modal / Unit (Rp)';
+    document.getElementById('qeSourceTx').innerHTML='<option value="">Tanpa nota asal</option>'+qeSourceCandidates().map(t=>`<option value="${esc(t.id)}">${esc(t.id)} • ${esc(t.party||'')} • ${fmtDate(t.date)} • ${rp(t.total)}</option>`).join('');
+    renderQEItems();
+  }
+  function qeSourceTx() { const id=document.getElementById('qeSourceTx').value; return id?db.txs.find(t=>t.id===id&&!isVoidTx(t)):null; }
+  function renderQEItems() {
+    const src=qeSourceTx(); let items;
+    if(src){const seen=new Set();items=[];(src.items||[]).forEach(l=>{const it=txLineItem(l);if(it&&it.type==='Produk'&&!seen.has(it.id)){seen.add(it.id);items.push(it);}});}
+    else items=db.items.filter(i=>i.type==='Produk');
+    document.getElementById('qeItem').innerHTML=items.length?items.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} (stok ${Number(i.stock||0)} ${esc(i.unit||'PCS')})</option>`).join(''):'<option value="">Belum ada produk</option>';
+    document.getElementById('qeQty').value=1; updateQEItemDefaults();
+  }
+  function qeSelectedLine() { const src=qeSourceTx(),id=document.getElementById('qeItem').value; return src?(src.items||[]).find(l=>{const it=txLineItem(l);return it&&it.id===id;}):null; }
+  function qeReturnLimit() {
+    const it=db.items.find(i=>i.id===document.getElementById('qeItem').value); if(!it) return 0;
+    const src=qeSourceTx(),line=qeSelectedLine(); let limit=Infinity;
+    if(src&&line){const done=activeTxs().filter(t=>t.type===qeType&&t.sourceTxId===src.id).reduce((sum,t)=>sum+(t.items||[]).filter(l=>(l.itemId||l.id)===it.id).reduce((a,l)=>a+Number(l.qty||0),0),0);limit=Math.max(0,Number(line.qty||0)-done);}
+    if(qeType==='Retur Pembelian') limit=Math.min(limit,Number(it.stock||0));
+    return limit;
+  }
+  function updateQEItemDefaults() {
+    const it=db.items.find(i=>i.id===document.getElementById('qeItem').value),line=qeSelectedLine();
+    document.getElementById('qeUnitPrice').value=!it?'':qeType==='Pembelian'?Number(it.cost||0):qeType==='Retur Penjualan'?Number(line?.price ?? it.price ?? 0):Number(line?.price ?? line?.cost ?? it.cost ?? 0);
+    updateQETotal();
+  }
+  function updateQETotal() {
+    const it=db.items.find(i=>i.id===document.getElementById('qeItem').value);
+    const qty=Number(document.getElementById('qeQty').value||0),unit=Number(document.getElementById('qeUnitPrice').value||0);
+    document.getElementById('qeItemTotal').textContent=rp(Math.round(Math.max(0,qty)*Math.max(0,unit)));
+    if(!it){document.getElementById('qeItemInfo').textContent='Tambahkan produk dulu di Inventaris.';return;}
+    const lim=qeReturnLimit();
+    document.getElementById('qeItemInfo').textContent=`Stok sekarang ${Number(it.stock||0)} ${it.unit||'PCS'} • modal ${rp(it.cost||0)}`+(Number.isFinite(lim)?` • maksimal retur ${lim}`:'');
+  }
+  function submitQEItem() {
+    if(!checkDemoLimit()) return;
+    const it=db.items.find(i=>i.id===document.getElementById('qeItem').value);
+    const qty=Number(document.getElementById('qeQty').value),unit=Number(document.getElementById('qeUnitPrice').value);
+    if(!it||it.type!=='Produk') return showToast('Pilih produk dulu');
+    if(!Number.isFinite(qty)||qty<=0) return showToast('Jumlah harus lebih dari 0');
+    if(!Number.isFinite(unit)||unit<=0) return showToast('Harga per unit harus lebih dari 0');
+    const lim=qeReturnLimit();
+    if(qty>lim) return showToast(qeType==='Retur Pembelian'&&qty>Number(it.stock||0)?'Stok tidak cukup untuk retur pembelian':`Jumlah melebihi sisa nota (${lim})`);
+    const src=qeSourceTx(),line=qeSelectedLine(),total=Math.round(qty*unit),isOut=qeType!=='Retur Pembelian';
+    const movement={itemId:it.id,qtyDelta:qeType==='Retur Pembelian'?-qty:qty,costUnit:qeType==='Retur Penjualan'?Number(line?.cost ?? it.cost ?? 0):unit,kind:qeType==='Retur Penjualan'?'sale':'purchase'};
+    if(!canApplyStockMovements([movement])) return showToast('Stok tidak cukup');
+    const accId=document.getElementById('qeAccount').value;
+    const tx={id:newTxId(),type:qeType,date:new Date().toISOString(),party:document.getElementById('qeParty').value,staff:getActiveStaffName(),accountId:accId,note:document.getElementById('qeNote').value.trim(),total,paid:total,change:0,sourceTxId:src?src.id:undefined,balanceDelta:isOut?-total:total,stockMovements:[movement],items:[{id:it.id,itemId:it.id,name:it.name,qty,price:unit,cost:movement.costUnit}]};
+    applyStockMovement(movement); db.txs.unshift(tx);
+    const acc=db.accounts.find(a=>a.id===accId); if(acc) acc.balance=Number(acc.balance||0)+tx.balanceDelta;
+    pushLiveSyncTx(tx); incDemoUsed(); saveDB(); closeSubpage('spQuickEntry'); renderAll();
+    showToast(qeType+' berhasil dicatat, stok diperbarui');
+  }
+
   function renderQETabs() {
     const types = [
       { k:'Penjualan', t:'starter' }, { k:'Uang Masuk', t:'starter' },
@@ -2546,6 +2741,7 @@
   }
 
   function submitQuickEntry() {
+    if (QE_ITEM_TYPES.includes(qeType)) return submitQEItem();
     if (!checkDemoLimit()) return;
     calcKey('=');
     const val = parseInt(calcStr, 10);
@@ -2560,7 +2756,7 @@
       party: document.getElementById('qeParty').value,
       staff: getActiveStaffName(),
       accountId: accId, note: noteVal,
-      total: val, paid: isQuote ? 0 : val, change: 0,
+      total: val, paid: isQuote ? 0 : val, change: 0, balanceDelta: isQuote ? 0 : (isOut ? -val : val),
       items: [{ name: noteVal ? `${qeType}: ${noteVal}` : `${qeType} (Entri Cepat)`, qty: 1, price: val }]
     };
     db.txs.unshift(tx);
@@ -2740,11 +2936,11 @@
       discount: csDiscount,
       tax: csTax,
       extra: csExtra,
+      balanceDelta: grand,
+      stockMovements: hasTier('bisnis') ? cart.map(c=>{const it=db.items.find(x=>x.id===c.id);return it&&it.type==='Produk'?{itemId:it.id,qtyDelta:-c.qty,costUnit:Number(c.cost??it.cost??0),kind:'sale'}:null;}).filter(Boolean) : [],
       items: JSON.parse(JSON.stringify(cart))
     };
-    if (hasTier('bisnis')) {
-      cart.forEach(c => { const it = db.items.find(x => x.id === c.id); if (it && it.type==='Produk') it.stock = Math.max(0, Number(it.stock||0) - c.qty); });
-    }
+    tx.stockMovements.forEach(m=>applyStockMovement(m));
     db.txs.unshift(tx);
     pushLiveSyncTx(tx);
     const acc = db.accounts.find(a => a.id === accId);
@@ -2806,11 +3002,11 @@
       party: document.getElementById('chkParty').value,
       staff: getActiveStaffName(),
       accountId: accId, note: document.getElementById('chkNote').value.trim(),
-      total: tot, paid, change: paid - tot, items: JSON.parse(JSON.stringify(cart))
+      total: tot, paid, change: paid - tot, balanceDelta: tot,
+      stockMovements: hasTier('bisnis') ? cart.map(c=>{const it=db.items.find(x=>x.id===c.id);return it&&it.type==='Produk'?{itemId:it.id,qtyDelta:-c.qty,costUnit:Number(c.cost??it.cost??0),kind:'sale'}:null;}).filter(Boolean) : [],
+      items: JSON.parse(JSON.stringify(cart))
     };
-    if (hasTier('bisnis')) {
-      cart.forEach(c => { const it = db.items.find(x => x.id === c.id); if (it && it.type==='Produk') it.stock = Math.max(0, Number(it.stock||0) - c.qty); });
-    }
+    tx.stockMovements.forEach(m=>applyStockMovement(m));
     db.txs.unshift(tx);
     pushLiveSyncTx(tx);
     const acc = db.accounts.find(a => a.id === accId);
@@ -2841,7 +3037,7 @@
       return `<div class="ml-row" onclick="openReceiptById('${t.id}')">
         <div class="ml-left">
           <div>
-            <div class="ml-title">${esc(t.party)} <span class="badge ${isOut?'b-out':'b-in'}">${t.type}</span></div>
+            <div class="ml-title">${esc(t.party)} <span class="badge ${isOut?'b-out':'b-in'}">${t.type}</span>${isVoidTx(t)?' <span class="badge b-out">BATAL</span>':''}</div>
             <div class="ml-sub">${t.id} • ${fmtDate(t.date)} ${fmtTime(t.date)}</div>
           </div>
         </div>
@@ -2881,7 +3077,7 @@
   function getPartyBalance(p) {
     const base = Number(p.openingBalance || 0);
     const signedBase = (p.balanceType === 'bayar') ? -base : base;
-    const txDelta = (db.txs || []).filter(t => t.party === p.name && t.type !== 'Penawaran').reduce((sum, t) => {
+    const txDelta = activeTxs().filter(t => t.party === p.name && t.type !== 'Penawaran').reduce((sum, t) => {
       const isOut = ['Pembelian', 'Pengeluaran', 'Uang Keluar', 'Retur Penjualan'].includes(t.type);
       return sum + (isOut ? -Number(t.total || 0) : Number(t.total || 0));
     }, 0);
@@ -3125,6 +3321,7 @@
     const accId = document.getElementById('ptxAccount').value;
     const val = parseInt(document.getElementById('ptxAmount').value, 10) || 0;
     const noteVal = document.getElementById('ptxNote').value.trim();
+    if (QE_ITEM_TYPES.includes(type)) { closeModal('partyTxModal'); return openQuickEntry(type, partyName); }
     if (val <= 0) return showToast('Masukkan nominal lebih dari 0');
 
     const isOut = ['Pembelian', 'Pengeluaran', 'Uang Keluar', 'Retur Penjualan'].includes(type);
@@ -3138,7 +3335,7 @@
       note: noteVal,
       total: val,
       paid: type === 'Penawaran' ? 0 : val,
-      change: 0,
+      change: 0, balanceDelta: type === 'Penawaran' ? 0 : (isOut ? -val : val),
       items: [{ name: noteVal ? `${type}: ${noteVal}` : `${type} (${partyName})`, qty: 1, price: val }]
     };
     db.txs.unshift(tx);
@@ -3322,7 +3519,7 @@
     const pin = document.getElementById('stPin').value.trim();
     if (!name) return showToast('Nama staf wajib diisi');
     if (!/^\d{4,6}$/.test(pin)) return showToast('PIN harus 4–6 digit angka');
-    db.staffs.push({ id: 'st_' + Date.now(), name, role, pin });
+    const st={id:'st_'+Date.now(),name,role}; setStaffPin(st,pin); db.staffs.push(st);
     saveDB();
     closeModal('staffModal');
     renderAll();
@@ -3349,7 +3546,8 @@
     const pin = document.getElementById('loginStaffPin').value.trim();
     const st = db.staffs.find(s => s.id === id);
     if (!st) return;
-    if (st.pin !== pin) return showToast('PIN salah! Coba lagi.');
+    if (!verifyStaffPin(st,pin)) return showToast('PIN salah! Coba lagi.');
+    if (st.pinMustChange) { closeModal('staffLoginModal'); return openForcedPinChange(st,null); }
     db.activeStaffId = st.id;
     saveDB();
     closeModal('staffLoginModal');
@@ -3629,7 +3827,7 @@
       return `<div class="ml-row" onclick="openReceiptById('${t.id}')">
         <div class="ml-left" style="flex:1;">
           <div style="min-width:0;">
-            <div class="ml-title">${esc(t.party)} <span class="badge ${isOut?'b-out':'b-in'}">${t.type}</span></div>
+            <div class="ml-title">${esc(t.party)} <span class="badge ${isOut?'b-out':'b-in'}">${t.type}</span>${isVoidTx(t)?' <span class="badge b-out">BATAL</span>':''}</div>
             <div class="ml-sub">${t.id} • ${fmtDate(t.date)} ${fmtTime(t.date)} • ${esc(acc ? acc.name : 'Cash')} • ${esc(t.staff || 'Owner / Admin')}</div>
             ${itemSummary ? `<div style="font-size:11.5px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(itemSummary)}</div>` : ''}
           </div>
@@ -3644,7 +3842,7 @@
     document.getElementById('rdPeriodName').textContent = label;
     document.getElementById('rdPeriodRange').textContent = rangeText;
 
-    const pTxs = filterTxsByPeriod(db.txs);
+    const pTxs = filterTxsByPeriod(activeTxs());
     const body = document.getElementById('rdBody');
     const key = activeReportKey;
     lastReportExportRows = [];
@@ -3714,12 +3912,14 @@
         const prod = db.items.find(x => x.id === it.id || x.name === it.name);
         const c = (it.cost !== undefined && it.cost !== null) ? Number(it.cost) : Number(prod?.cost || 0); hpp += c * Number(it.qty || 1);
       }));
-      const buyCost = pTxs.filter(t => t.type === 'Pembelian').reduce((s,t)=>s+t.total, 0);
+      pTxs.filter(t => t.type === 'Retur Penjualan').forEach(t => (t.items||[]).forEach(it => { if (it.id || it.itemId) hpp -= Number(it.cost || 0) * Number(it.qty || 0); }));
+      hpp = Math.max(0, hpp);
+      const buyCost = pTxs.filter(t => t.type === 'Pembelian').reduce((s,t)=>s+t.total, 0) - pTxs.filter(t => t.type === 'Retur Pembelian').reduce((s,t)=>s+t.total, 0);
       const opExp = pTxs.filter(t => t.type === 'Pengeluaran').reduce((s,t)=>s+t.total, 0);
       const grossProfit = salesRev - hpp;
       const netProfit = grossProfit + otherIn - opExp - retSales;
       const margin = salesRev > 0 ? Math.round((netProfit / salesRev) * 100) : 0;
-      lastReportExportRows = [['Komponen','Nominal'], ['Penjualan', salesRev], ['Uang Masuk', otherIn], ['HPP', -hpp], ['Laba Kotor', grossProfit], ['Pengeluaran', -opExp], ['Laba Bersih', netProfit]];
+      lastReportExportRows = [['Komponen','Nominal'], ['Penjualan', salesRev], ['Uang Masuk', otherIn], ['HPP', -hpp], ['Laba Kotor', grossProfit], ['Pengeluaran', -opExp], ['Retur Penjualan', -retSales], ['Laba Bersih', netProfit]];
       body.innerHTML = `
         <div class="rep-summary-grid">
           <div class="rep-stat navy"><div class="rep-stat-lbl">Laba Bersih</div><div class="rep-stat-val num">${rp(netProfit)}</div><div style="font-size:11px;color:#A9C2FF;margin-top:2px;">Margin: ${margin}%</div></div>
@@ -3729,6 +3929,7 @@
           <div class="ml-row"><div class="ml-title">Pendapatan Penjualan</div><div class="num" style="font-weight:600;color:var(--green-600);">${rp(salesRev)}</div></div>
           <div class="ml-row"><div class="ml-title">Pemasukan Lain (Uang Masuk)</div><div class="num" style="font-weight:600;color:var(--green-600);">${rp(otherIn)}</div></div>
           <div class="ml-row"><div class="ml-title">Harga Pokok Penjualan (HPP)</div><div class="num" style="font-weight:600;color:var(--red-600);">-${rp(hpp)}</div></div>
+          ${retSales ? `<div class="ml-row"><div class="ml-title">Retur Penjualan</div><div class="num" style="font-weight:600;color:var(--red-600);">-${rp(retSales)}</div></div>` : ''}
           <div class="ml-row"><div class="ml-title">Pengeluaran Operasional</div><div class="num" style="font-weight:600;color:var(--red-600);">-${rp(opExp)}</div></div>
           <div class="ml-row"><div class="ml-title" style="color:var(--text-2);">Info: Pembelian / Kulakan Stok</div><div class="num" style="font-weight:600;color:var(--text-2);">${rp(buyCost)}</div></div>
           <div class="ml-row"><div class="ml-title" style="font-weight:600;">ESTIMASI LABA BERSIH</div><div class="num" style="font-size:16px;font-weight:600;color:${netProfit>=0?'var(--green-600)':'var(--red-600)'};">${rp(netProfit)}</div></div>
@@ -3815,7 +4016,6 @@
         <div class="card" style="background:var(--blue-50);border-color:var(--blue-100);padding:12px 14px;margin-bottom:12px;">
           <div style="font-size:12px;color:var(--text-2);">Kasir Sedang Login Saat Ini:</div>
           <div style="font-size:15px;font-weight:600;color:var(--navy-900);margin-top:2px;">${esc(activeSt.name)} (${esc(activeSt.role)})</div>
-          <div style="font-size:11px;color:var(--text-2);margin-top:2px;">PIN default Owner/Admin: <b>0000</b></div>
         </div>
         <div class="card menu-list">${staffCards}</div>`;
 
@@ -3862,7 +4062,7 @@
 
     } else if (key === 'pemasukanpengeluaran' || key === 'kat_pemasukan' || key === 'kat_pengeluaran') {
       const inList = pTxs.filter(t => ['Penjualan','Uang Masuk','Pemasukan Lain','Retur Pembelian'].includes(t.type));
-      const outList = pTxs.filter(t => ['Pembelian','Pengeluaran','Retur Penjualan'].includes(t.type));
+      const outList = pTxs.filter(t => ['Pembelian','Pengeluaran','Uang Keluar','Retur Penjualan'].includes(t.type));
       const showList = key === 'kat_pemasukan' ? inList : key === 'kat_pengeluaran' ? outList : pTxs;
       const inSum = inList.reduce((s,t)=>s+t.total,0);
       const outSum = outList.reduce((s,t)=>s+t.total,0);
@@ -3966,7 +4166,7 @@
     openModal('profileModal');
   }
   function saveProfile() {
-    db.settings = {
+    db.settings = { ...db.settings,
       name: (db.license && db.license.store) ? db.license.store : (document.getElementById('setName').value.trim() || 'Dira POS'),
       address: document.getElementById('setAddress').value.trim(),
       phone: document.getElementById('setPhone').value.trim(),
@@ -3986,6 +4186,8 @@
       <div class="r-row"><span>${tx.id}</span><span>${fmtTime(tx.date)}</span></div>
       <div class="r-row"><span>${fmtDate(tx.date)}</span><span>${tx.type}</span></div>
       <div>Pihak: ${esc(tx.party)}</div>
+      ${isVoidTx(tx)?`<div class="r-center r-bold">*** BATAL ***</div>${tx.voidReason?`<div class="r-center">${esc(tx.voidReason)}</div>`:''}`:''}
+      ${tx.sourceTxId?`<div>Nota asal: ${esc(tx.sourceTxId)}</div>`:''}
       <div class="r-hr"></div>
       ${(tx.items||[]).map(i=>`<div>${esc(i.name)}</div><div class="r-row"><span>${i.qty} x ${Number(i.price).toLocaleString('id-ID')}</span><span>${Number(i.qty*i.price).toLocaleString('id-ID')}</span></div>`).join('')}
       <div class="r-hr"></div>
@@ -4003,22 +4205,48 @@
     document.getElementById('printArea').innerHTML = html;
     document.documentElement.style.setProperty('--print-width', db.settings.paper || '58mm');
     const convBtn = document.getElementById('btnConvertQuote');
-    if (convBtn) convBtn.style.display = (tx.type === 'Penawaran') ? 'flex' : 'none';
+    if (convBtn) convBtn.style.display = (tx.type === 'Penawaran' && !isVoidTx(tx)) ? 'flex' : 'none';
+    const voidBtn=document.getElementById('btnVoidTx'); if(voidBtn) voidBtn.style.display=!isVoidTx(tx)?'flex':'none';
     openModal('receiptModal');
   }
 
   function convertQuoteToSale() {
-    if (!activeReceipt || activeReceipt.type !== 'Penawaran') return;
+    if (!activeReceipt || activeReceipt.type !== 'Penawaran' || isVoidTx(activeReceipt)) return;
     if (!confirm('Konversi Penawaran ini menjadi Penjualan resmi & masukkan ke Saldo Kas?')) return;
     activeReceipt.type = 'Penjualan';
     activeReceipt.date = new Date().toISOString();
     activeReceipt.paid = activeReceipt.total;
     const acc = db.accounts.find(a => a.id === activeReceipt.accountId) || db.accounts[0];
     if (acc) acc.balance = Number(acc.balance||0) + Number(activeReceipt.total||0);
+    activeReceipt.balanceDelta=Number(activeReceipt.total||0); pushLiveSyncTx(activeReceipt,'update');
     saveDB();
     closeModal('receiptModal');
     renderAll();
     showToast('Penawaran berhasil dikonversi jadi Penjualan!');
+  }
+
+
+  function openVoidTxModal() {
+    const tx=activeReceipt; if(!tx||isVoidTx(tx)) return;
+    const st=db.staffs.find(x=>x.id===db.activeStaffId);
+    if(!st||st.role!=='Admin') return showToast('Hanya Admin yang bisa membatalkan transaksi');
+    document.getElementById('voidTxSummary').textContent=`${tx.id} • ${tx.type} • ${rp(tx.total)} • ${tx.party||''}`;
+    document.getElementById('voidTxReason').value=''; openModal('voidTxModal');
+  }
+  function confirmVoidTx() {
+    const tx=activeReceipt; if(!tx) return;
+    if(isVoidTx(tx)) return showToast('Transaksi sudah batal');
+    const st=db.staffs.find(x=>x.id===db.activeStaffId);
+    if(!st||st.role!=='Admin') return showToast('Hanya Admin yang bisa membatalkan transaksi');
+    if(activeTxs().some(t=>t.sourceTxId===tx.id)) return showToast('Ada retur aktif untuk nota ini. Batalkan returnya dulu.');
+    const movements=txStockMovements(tx);
+    if(!canApplyStockMovements(movements,-1)) return showToast('Tidak bisa dibatalkan: stok terkait sudah terpakai');
+    movements.slice().reverse().forEach(m=>applyStockMovement(m,-1));
+    const acc=db.accounts.find(a=>a.id===tx.accountId); if(acc) acc.balance=Number(acc.balance||0)-txBalanceDelta(tx);
+    tx.voided=true; tx.status='BATAL'; tx.voidedAt=new Date().toISOString(); tx.voidedBy=st.name;
+    tx.voidReason=document.getElementById('voidTxReason').value.trim();
+    pushLiveSyncTx(tx,'void'); saveDB(); closeModal('voidTxModal'); renderAll(); openReceipt(tx);
+    showToast('Transaksi dibatalkan, saldo dan stok dikembalikan');
   }
 
   function shareWA() {
@@ -4034,7 +4262,7 @@
 
   function exportCSV() {
     if (!db.txs.length) return showToast('Belum ada transaksi');
-    const rows = [['No','Tipe','Tanggal','Pihak','Catatan','Total'], ...db.txs.map(t=>[t.id,t.type,fmtDate(t.date),t.party,t.note||'',t.total])];
+    const rows = [['No','Tipe','Status','Tanggal','Pihak','Catatan','Total'], ...db.txs.map(t=>[t.id,t.type,isVoidTx(t)?'BATAL':'AKTIF',fmtDate(t.date),t.party,t.note||'',t.total])];
     const csv = '\uFEFF' + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
     dl(csv, `DiraPOS_Laporan_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
     showToast('CSV diunduh');
@@ -4047,7 +4275,7 @@
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
     r.onload = (ev) => {
-      try { const d = normalizeDB(JSON.parse(ev.target.result)); if (!d) throw 0; db = d; saveDB(); renderAll(); showToast('Data dipulihkan'); }
+      try { const d = normalizeDB(JSON.parse(ev.target.result)); if (!d) throw 0; db = d; migrateStaffPins(); saveDB(); renderAll(); showToast('Data dipulihkan'); }
       catch { showToast('File backup tidak valid'); }
     };
     r.readAsText(f); e.target.value = '';
@@ -4157,8 +4385,9 @@
       return;
     }
 
+    if (document.getElementById('forcePinModal')?.classList.contains('open')) { armBackTrap(); return; }
     // 2. If any modal is open, close the topmost modal
-    const openModals = Array.from(document.querySelectorAll('.modal-overlay.open')).filter(m => m.id !== 'exitModal');
+    const openModals = Array.from(document.querySelectorAll('.modal-overlay.open')).filter(m => m.id !== 'exitModal' && m.id !== 'forcePinModal');
     if (openModals.length > 0) {
       openModals[openModals.length - 1].classList.remove('open');
       armBackTrap();
@@ -4227,20 +4456,36 @@
     document.getElementById('loginScreen').classList.add('open');
   }
 
+  let _pendingPinStaffId=null, _pendingPinRemember=null;
+  function openForcedPinChange(st,remember) {
+    _pendingPinStaffId=st.id; _pendingPinRemember=remember;
+    document.getElementById('forcePinNew').value=''; document.getElementById('forcePinConfirm').value='';
+    document.getElementById('forcePinModal').classList.add('open');
+  }
+  function submitForcedPinChange() {
+    const st=db.staffs.find(x=>x.id===_pendingPinStaffId); if(!st) return;
+    const pin=document.getElementById('forcePinNew').value.trim(),again=document.getElementById('forcePinConfirm').value.trim();
+    if(!/^\d{4,6}$/.test(pin)) return showToast('PIN harus 4-6 digit angka');
+    if(pin===DEFAULT_OWNER_PIN) return showToast('PIN baru tidak boleh sama dengan PIN awal');
+    if(pin!==again) return showToast('Ulangi PIN belum sama');
+    setStaffPin(st,pin,false); db.activeStaffId=st.id; saveDB();
+    document.getElementById('forcePinModal').classList.remove('open');
+    if(_pendingPinRemember!==null) finishAppLogin(st,_pendingPinRemember); else {renderAll();showToast('PIN Owner diperbarui');}
+    _pendingPinStaffId=null; _pendingPinRemember=null;
+  }
+  function finishAppLogin(st,remember) {
+    db.activeStaffId=st.id; saveDB();
+    if(remember) localStorage.setItem('dirapos_logged_in_v33','1'); else sessionStorage.setItem('dirapos_logged_in_v33','1');
+    document.getElementById('loginScreen').classList.remove('open'); renderAll(); flushLiveSyncQueue();
+    showToast('Selamat datang, '+st.name);
+  }
   function doAppLogin() {
-    const id = document.getElementById('lsStaffSelect').value;
-    const pin = (document.getElementById('lsPinInput').value || '').trim();
-    const remember = document.getElementById('lsRemember').checked;
-    const st = (db.staffs || []).find(s => s.id === id);
-    if (!st) return;
-    if (st.pin !== pin) return showToast('PIN salah! (Default Owner: 0000)');
-    db.activeStaffId = st.id;
-    saveDB();
-    if (remember) localStorage.setItem('dirapos_logged_in_v33', '1');
-    else sessionStorage.setItem('dirapos_logged_in_v33', '1');
-    document.getElementById('loginScreen').classList.remove('open');
-    renderAll();
-    showToast('Selamat datang, ' + st.name);
+    const id=document.getElementById('lsStaffSelect').value, pin=(document.getElementById('lsPinInput').value||'').trim();
+    const remember=document.getElementById('lsRemember').checked;
+    const st=(db.staffs||[]).find(s=>s.id===id); if(!st) return;
+    if(!verifyStaffPin(st,pin)) return showToast('PIN salah! Coba lagi.');
+    if(st.pinMustChange) return openForcedPinChange(st,remember);
+    finishAppLogin(st,remember);
   }
 
   function loginWithGoogleHybrid() {
@@ -4382,110 +4627,99 @@
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Transaksi_DiraPOS")
       || SpreadsheetApp.getActiveSpreadsheet().insertSheet("Transaksi_DiraPOS");
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(["Waktu", "No Struk", "Tipe", "Pihak", "Kasir/Staf", "Akun", "Catatan", "Total"]);
-    }
+    var headers = ["Waktu","No Struk","Tipe","Pihak","Kasir/Staf","Akun","Catatan","Total","Status","Event ID","Nota Asal","Item","Diskon","Pajak","Biaya Tambahan"];
+    if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+    else sheet.getRange(1,1,1,headers.length).setValues([headers]);
     var data = JSON.parse(e.postData.contents);
-    sheet.appendRow([
-      data.date || new Date().toISOString(),
-      data.id || "",
-      data.type || "",
-      data.party || "",
-      data.staff || "Owner / Admin",
-      data.accountName || "Cash",
-      data.note || "",
-      Number(data.total || 0)
-    ]);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
+    if (data.eventId && sheet.getLastRow() > 1) {
+      var ids = sheet.getRange(2,10,sheet.getLastRow()-1,1).getValues();
+      for (var i=0;i<ids.length;i++) if (ids[i][0] === data.eventId)
+        return ContentService.createTextOutput(JSON.stringify({ok:true,duplicate:true})).setMimeType(ContentService.MimeType.JSON);
+    }
+    sheet.appendRow([data.date||new Date().toISOString(),data.id||"",data.type||"",data.party||"",
+      data.staff||"Owner / Admin",data.accountName||"Cash",data.note||"",Number(data.total||0),
+      data.status||"AKTIF",data.eventId||"",data.sourceTxId||"",data.itemsText||"",
+      Number(data.discount||0),Number(data.tax||0),Number(data.extra||0)]);
+    return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({ok:false,error:err.message})).setMimeType(ContentService.MimeType.JSON);
   }
 }`;
 
-  let _liveSyncDraftEnabled = false;
-
+  let _liveSyncDraftEnabled=false, _liveSyncFlushing=false;
+  function _validLiveSyncUrl(url) { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(String(url||'').trim()); }
+  function renderLiveSyncQueueStatus() {
+    const el=document.getElementById('liveSyncQueueStatus'); if(!el) return;
+    const n=(db.liveSyncQueue||[]).length;
+    el.textContent=n?`${n} transaksi menunggu terkirim. Akan dicoba lagi saat online.`:'Antrean kosong.';
+  }
   function openLiveSyncModal() {
-    if (!requireTier('profesional', 'Live Sync ke Google Sheets')) return;
-    _liveSyncDraftEnabled = !!(db.settings && db.settings.liveSyncEnabled);
-    document.getElementById('liveSyncSwitchPill').classList.toggle('on', _liveSyncDraftEnabled);
-    document.getElementById('lsWebhookUrl').value = (db.settings && db.settings.liveSyncWebhook) || '';
-    document.getElementById('appsScriptCodeBox').value = APPS_SCRIPT_TEMPLATE;
-    openModal('liveSyncModal');
+    if(!requireTier('profesional','Live Sync ke Google Sheets')) return;
+    _liveSyncDraftEnabled=!!(db.settings&&db.settings.liveSyncEnabled);
+    document.getElementById('liveSyncSwitchPill').classList.toggle('on',_liveSyncDraftEnabled);
+    document.getElementById('lsWebhookUrl').value=(db.settings&&db.settings.liveSyncWebhook)||'';
+    document.getElementById('appsScriptCodeBox').value=APPS_SCRIPT_TEMPLATE;
+    renderLiveSyncQueueStatus(); openModal('liveSyncModal');
   }
-
   function toggleLiveSyncSwitch() {
-    _liveSyncDraftEnabled = !_liveSyncDraftEnabled;
-    document.getElementById('liveSyncSwitchPill').classList.toggle('on', _liveSyncDraftEnabled);
+    _liveSyncDraftEnabled=!_liveSyncDraftEnabled;
+    document.getElementById('liveSyncSwitchPill').classList.toggle('on',_liveSyncDraftEnabled);
   }
-
   function saveLiveSyncConfig() {
-    const url = (document.getElementById('lsWebhookUrl').value || '').trim();
-    if (_liveSyncDraftEnabled && !url.startsWith('https://script.google.com/')) {
-      return showToast('Masukkan URL Web App Google Apps Script yang valid');
-    }
-    db.settings.liveSyncWebhook = url;
-    db.settings.liveSyncEnabled = _liveSyncDraftEnabled && !!url;
-    saveDB();
-    renderAll();
-    closeModal('liveSyncModal');
-    showToast(db.settings.liveSyncEnabled ? 'Live Sync Google Sheets aktif!' : 'Live Sync disimpan');
+    const url=(document.getElementById('lsWebhookUrl').value||'').trim();
+    if(_liveSyncDraftEnabled&&!_validLiveSyncUrl(url)) return showToast('Masukkan URL Web App Google Apps Script yang valid');
+    db.settings.liveSyncWebhook=url; db.settings.liveSyncEnabled=_liveSyncDraftEnabled&&!!url;
+    saveDB(); renderAll(); closeModal('liveSyncModal'); flushLiveSyncQueue(true);
+    showToast(db.settings.liveSyncEnabled?'Live Sync Google Sheets aktif!':'Live Sync disimpan');
   }
-
-  function copyAppsScriptCode() {
-    navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE);
-    showToast('Kode Apps Script disalin!');
+  function copyAppsScriptCode() { navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE); showToast('Kode Apps Script disalin!'); }
+  function _liveSyncPayload(tx,event='create') {
+    const acc=(db.accounts||[]).find(a=>a.id===tx.accountId);
+    return { eventId:`${tx.id}:${event}:${tx.voidedAt||tx.date}`, event, id:tx.id, type:tx.type, date:tx.date,
+      party:tx.party, staff:tx.staff||getActiveStaffName(), accountName:(acc&&acc.name)||'Cash',
+      note:tx.note||'', total:Number(tx.total||0), status:isVoidTx(tx)?'BATAL':'AKTIF',
+      sourceTxId:tx.sourceTxId||'', discount:Number(tx.discount||0), tax:Number(tx.tax||0), extra:Number(tx.extra||0),
+      items:(tx.items||[]).map(i=>({id:i.itemId||i.id||'',name:i.name,qty:Number(i.qty||0),price:Number(i.price||0),cost:Number(i.cost||0)})),
+      itemsText:(tx.items||[]).map(i=>`${i.name} (${i.qty}x)`).join(', ') };
   }
-
-  function pushLiveSyncTx(tx) {
-    if (!hasTier('profesional')) return;
-    if (!db.settings || !db.settings.liveSyncEnabled || !db.settings.liveSyncWebhook) return;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-    const acc = (db.accounts || []).find(a => a.id === tx.accountId);
-    const payload = {
-      id: tx.id,
-      type: tx.type,
-      date: tx.date,
-      party: tx.party,
-      staff: tx.staff || getActiveStaffName(),
-      accountName: (acc && acc.name) || 'Cash',
-      note: tx.note || '',
-      total: Number(tx.total || 0)
-    };
-    fetch(db.settings.liveSyncWebhook, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
+  async function flushLiveSyncQueue(force=false) {
+    if(_liveSyncFlushing||!db||!db.settings||!db.settings.liveSyncEnabled||!db.settings.liveSyncWebhook) return;
+    if(typeof navigator!=='undefined'&&navigator.onLine===false) { renderLiveSyncQueueStatus(); return; }
+    _liveSyncFlushing=true;
+    try {
+      while((db.liveSyncQueue||[]).length) {
+        const job=db.liveSyncQueue[0];
+        if(!force&&job.nextAttemptAt&&job.nextAttemptAt>Date.now()) break;
+        try {
+          await fetch(db.settings.liveSyncWebhook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(job.payload)});
+          db.liveSyncQueue.shift(); saveDB();
+        } catch(e) {
+          job.attempts=Number(job.attempts||0)+1;
+          job.nextAttemptAt=Date.now()+Math.min(300000,5000*Math.pow(2,job.attempts-1));
+          job.lastError='network'; saveDB(); break;
+        }
+      }
+    } finally { _liveSyncFlushing=false; renderLiveSyncQueueStatus(); }
   }
-
+  function pushLiveSyncTx(tx,event='create') {
+    if(!hasTier('profesional')||!db.settings||!db.settings.liveSyncEnabled||!db.settings.liveSyncWebhook) return;
+    if(!Array.isArray(db.liveSyncQueue)) db.liveSyncQueue=[];
+    const payload=_liveSyncPayload(tx,event);
+    if(!db.liveSyncQueue.some(j=>j.payload&&j.payload.eventId===payload.eventId))
+      db.liveSyncQueue.push({payload,attempts:0,queuedAt:new Date().toISOString()});
+    saveDB(); renderLiveSyncQueueStatus(); flushLiveSyncQueue();
+  }
   function testLiveSyncWebhook() {
-    const url = (document.getElementById('lsWebhookUrl').value || '').trim();
-    if (!url.startsWith('https://script.google.com/')) {
-      return showToast('Tempel URL Web App Apps Script dulu');
-    }
-    const sample = {
-      id: 'TEST-' + String(Date.now()).slice(-4),
-      type: 'Penjualan',
-      date: new Date().toISOString(),
-      party: 'Tes Live Sync Owner',
-      staff: getActiveStaffName(),
-      accountName: 'Cash',
-      note: 'Uji koneksi Dira POS',
-      total: 50000
-    };
-    fetch(url, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(sample)
-    }).then(() => {
-      showToast('Data tes dikirim! Cek tab Transaksi_DiraPOS di Sheets');
-    }).catch(() => {
-      showToast('Gagal mengirim tes ke Sheets');
-    });
+    const url=(document.getElementById('lsWebhookUrl').value||'').trim();
+    if(!_validLiveSyncUrl(url)) return showToast('Tempel URL Web App Apps Script yang valid dulu');
+    if(typeof navigator!=='undefined'&&navigator.onLine===false) return showToast('Sedang offline, tes belum bisa dikirim');
+    const now=new Date().toISOString();
+    const sample={eventId:'TEST:'+now,event:'test',id:'TEST-'+String(Date.now()).slice(-6),type:'Penjualan',date:now,
+      party:'Tes Live Sync Owner',staff:getActiveStaffName(),accountName:'Cash',note:'Uji koneksi Dira POS',total:50000,
+      status:'AKTIF',sourceTxId:'',items:[],itemsText:'',discount:0,tax:0,extra:0};
+    fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(sample)})
+      .then(()=>showToast('Permintaan tes terkirim. Cek tab Transaksi_DiraPOS di Sheets untuk memastikan.'))
+      .catch(()=>showToast('Gagal mengirim tes ke Sheets'));
   }
 
   // --- DARK / LIGHT MODE (OPTIONAL TOGGLE) (v2.8) ---
@@ -4697,6 +4931,9 @@
   applyTheme(localStorage.getItem('velopos_theme') || 'light');
   init();
   if (!localStorage.getItem('dirapos_logged_in_v33') && !sessionStorage.getItem('dirapos_logged_in_v33')) showLoginScreen();
+  else { const _act=db.staffs.find(x=>x.id===db.activeStaffId); if(_act&&_act.pinMustChange) openForcedPinChange(_act,true); }
+  window.addEventListener('online',()=>flushLiveSyncQueue(true));
+  flushLiveSyncQueue();
 </script>
 </body>
 </html>
