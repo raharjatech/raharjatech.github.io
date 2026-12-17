@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ariska Salon — Salon Kecantikan di Sindangkerta, Bandung Barat</title>
+<meta name="description" content="Ariska Salon, salon kecantikan di Jl. Raya Sindangkerta, Bandung Barat. Buka Selasa–Minggu 09.00–17.00 WIB. Booking dan tanya layanan lewat WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1a22;--wine:#7a2e4d;--rose:#c96f8e;--blush:#f7e8ec;--cream:#fdf8f4;--gold:#b58a4a;--muted:#7c6570;--line:#ecd9df}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:Outfit,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.65;font-size:16.5px}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}.demo{background:var(--ink);color:#f0d7df;text-align:center;padding:9px 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+header{position:sticky;top:0;z-index:20;background:rgba(253,248,244,.96);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;max-width:1120px;margin:auto}
+.brand{text-decoration:none;color:inherit;line-height:1}.brand b{font-family:Fraunces,serif;font-size:30px;font-weight:650}.brand em{color:var(--wine);font-style:italic}.brand small{display:block;letter-spacing:.3em;text-transform:uppercase;font-size:9.5px;margin-top:5px;color:var(--muted)}
+.menu{display:flex;gap:24px}.menu a{color:var(--muted);text-decoration:none;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase}
+.btn{display:inline-block;text-decoration:none;border:1px solid var(--wine);background:var(--wine);color:#fff;padding:13px 24px;border-radius:999px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--wine)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#2b1a22 0%,#5c2438 55%,#7a2e4d 100%);color:#fdf3f5}
+.hero:before{content:"";position:absolute;width:560px;height:560px;border:1px solid rgba(240,215,223,.25);border-radius:50%;right:-180px;top:-220px}
+.hero:after{content:"";position:absolute;width:380px;height:380px;border:1px solid rgba(240,215,223,.18);border-radius:50%;right:-60px;top:-120px}
+.hero .wrap{position:relative;z-index:2;padding:84px 24px 76px;max-width:1120px}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:#eec3d0}
+h1{font-family:Fraunces,serif;font-size:clamp(44px,7vw,76px);line-height:1.05;font-weight:650;margin:16px 0}
+h1 em{color:#f0b9c9}
+.hero p{max-width:620px;color:#f3dde3;font-size:18px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.hero .btn{background:#fdf3f5;color:var(--wine);border-color:#fdf3f5}.hero .btn.ghost{background:transparent;color:#fdf3f5;border-color:rgba(253,243,245,.6)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.fact{border:1px solid rgba(240,215,223,.3);border-radius:16px;padding:18px;background:rgba(255,255,255,.05)}
+.fact b{display:block;font-family:Fraunces,serif;font-size:21px}.fact span{color:#eec3d0;font-size:14px}
+section{padding:72px 0}h2{font-family:Fraunces,serif;font-size:clamp(30px,4.5vw,44px);line-height:1.15;margin-bottom:14px}h2 em{color:var(--wine)}
+.lead{color:var(--muted);max-width:680px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.card .no{font-family:Fraunces,serif;color:var(--gold);font-size:15px;letter-spacing:.2em}
+.card h3{font-family:Fraunces,serif;font-size:23px;margin:8px 0}.card p{color:var(--muted);font-size:15.5px}
+.note{margin-top:22px;background:var(--blush);border:1px solid var(--line);border-radius:16px;padding:18px 22px;color:#5c3a48}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.hours{background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 26px}
+.hours div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}.hours div:last-child{border:0}
+.hours .closed{color:var(--wine);font-weight:600}
+iframe.map{width:100%;height:360px;border:0;border-radius:20px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:14px}
+.faq summary{font-weight:600;cursor:pointer}.faq p{color:var(--muted);margin-top:8px}
+.booking{background:var(--ink);color:#fdf3f5}.booking .lead{color:#e3c6cf}
+form{background:#fff;color:var(--ink);border-radius:22px;padding:28px;margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+.full{grid-column:1/-1}form button{grid-column:1/-1;border:0;cursor:pointer;font:inherit}
+footer{padding:44px 0 110px;text-align:center;color:var(--muted);font-size:14px}footer a{color:var(--wine)}
+.wa{position:fixed;right:20px;bottom:20px;z-index:30;background:#1faa55;color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+@media(max-width:820px){.menu{display:none}.facts,.cards,.split{grid-template-columns:1fr}form{grid-template-columns:1fr}.hero .wrap{padding:60px 24px}}
+</style></head><body>
+<div class="demo">Demo Preview — contoh tampilan website</div>
+<header><div class="nav"><a class="brand" href="#"><b>Ariska <em>Salon</em></b><small>Salon Kecantikan · Sindangkerta</small></a>
+<nav class="menu"><a href="#layanan">Layanan</a><a href="#jam">Jam Buka</a><a href="#lokasi">Lokasi</a><a href="#booking">Booking</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+<p class="eyebrow">Jl. Raya Sindangkerta · Bandung Barat</p>
+<h1>Waktunya merawat diri di <em>Ariska Salon</em></h1>
+<p>Salon kecantikan di Sindangkerta untuk perawatan rambut dan kecantikan. Tanya layanan yang tersedia dan amankan jadwalmu langsung lewat WhatsApp — tanpa ribet, dibalas admin salon.</p>
+<div class="cta"><a class="btn" href="#booking">Booking via WhatsApp</a><a class="btn ghost" href="#lokasi">Lihat Lokasi</a></div>
+<div class="facts">
+<div class="fact"><b>Selasa–Minggu</b><span>Buka 09.00–17.00 WIB</span></div>
+<div class="fact"><b>Senin Libur</b><span>Booking untuk hari berikutnya tetap bisa</span></div>
+<div class="fact"><b>0831-1402-1004</b><span>WhatsApp untuk booking &amp; tanya layanan</span></div>
+</div></div></div>
+
+<section id="layanan"><div class="wrap">
+<p class="eyebrow" style="color:var(--rose)">Layanan</p>
+<h2>Perawatan untuk <em>rambut &amp; kecantikanmu</em></h2>
+<p class="lead">Ceritakan kebutuhanmu lewat WhatsApp, admin akan bantu pilihkan perawatan yang sesuai dan info ketersediaan jadwalnya.</p>
+<div class="cards">
+<div class="card"><p class="no">01</p><h3>Perawatan Rambut</h3><p>Potong, styling, dan perawatan rambut agar tampil rapi dan segar untuk aktivitas harian maupun acara spesial.</p></div>
+<div class="card"><p class="no">02</p><h3>Perawatan Kecantikan</h3><p>Perawatan wajah dan kecantikan untuk membantu kulit tampak lebih bersih, segar, dan terawat.</p></div>
+<div class="card"><p class="no">03</p><h3>Tampil untuk Acara</h3><p>Butuh tampil beda untuk kondangan atau acara keluarga? Chat dulu, sampaikan tanggal dan kebutuhanmu.</p></div>
+</div>
+<div class="note">Daftar layanan lengkap dan harga terbaru bisa ditanyakan langsung ke WhatsApp <b>0831-1402-1004</b> — admin akan info sesuai kebutuhanmu.</div>
+</div></section>
+
+<section id="jam" style="background:#fff"><div class="wrap"><div class="split">
+<div><p class="eyebrow" style="color:var(--rose)">Jam Buka</p><h2>Datang di jam <em>yang pas</em></h2>
+<p class="lead">Ariska Salon buka Selasa sampai Minggu pukul 09.00–17.00 WIB. Hari Senin libur. Supaya tidak menunggu lama, booking dulu lewat WhatsApp sebelum datang.</p></div>
+<div class="hours">
+<div><span>Senin</span><span class="closed">Libur</span></div>
+<div><span>Selasa</span><span>09.00–17.00</span></div>
+<div><span>Rabu</span><span>09.00–17.00</span></div>
+<div><span>Kamis</span><span>09.00–17.00</span></div>
+<div><span>Jumat</span><span>09.00–17.00</span></div>
+<div><span>Sabtu</span><span>09.00–17.00</span></div>
+<div><span>Minggu</span><span>09.00–17.00</span></div>
+</div></div></div></section>
+
+<section id="lokasi"><div class="wrap">
+<p class="eyebrow" style="color:var(--rose)">Lokasi</p>
+<h2>Di Jl. Raya Sindangkerta, <em>Bandung Barat</em></h2>
+<p class="lead" style="margin-bottom:28px">Ariska Salon — Jl. Raya Sindangkerta, Waduk, Kabupaten Bandung Barat, Jawa Barat 40562.</p>
+<iframe class="map" loading="lazy" title="Peta Ariska Salon" src="https://www.google.com/maps?q=-6.98355438,107.4241982&z=16&output=embed"></iframe>
+<p style="margin-top:16px"><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=-6.98355438,107.4241982" target="_blank" rel="noopener">Buka Rute di Google Maps</a></p>
+</div></section>
+
+<section class="faq" style="padding-top:0"><div class="wrap">
+<p class="eyebrow" style="color:var(--rose)">Tanya Jawab</p><h2>Yang sering <em>ditanyakan</em></h2>
+<details><summary>Perlu booking dulu atau bisa langsung datang?</summary><p>Bisa langsung datang di jam buka, tapi booking lewat WhatsApp lebih aman supaya jadwalmu tercatat dan tidak menunggu lama.</p></details>
+<details><summary>Hari apa saja salon buka?</summary><p>Selasa sampai Minggu pukul 09.00–17.00 WIB. Hari Senin libur.</p></details>
+<details><summary>Bagaimana cara tahu harga layanan?</summary><p>Chat WhatsApp 0831-1402-1004 dan sebutkan perawatan yang kamu mau, admin akan info harga dan ketersediaannya.</p></details>
+<details><summary>Di mana lokasi persisnya?</summary><p>Jl. Raya Sindangkerta, Waduk, Kabupaten Bandung Barat, Jawa Barat 40562. Gunakan tombol rute Google Maps di atas untuk panduan jalan.</p></details>
+</div></section>
+
+<section id="booking" class="booking"><div class="wrap">
+<p class="eyebrow">Booking</p><h2>Amankan jadwalmu <em style="color:#f0b9c9">hari ini</em></h2>
+<p class="lead">Isi form singkat ini, pesannya langsung terkirim rapi ke WhatsApp Ariska Salon. Jadwal dikonfirmasi admin lewat chat.</p>
+<form id="book">
+<div><label for="nama">Nama</label><input id="nama" required placeholder="Nama kamu"></div>
+<div><label for="layanan">Layanan / kebutuhan</label><select id="layanan"><option>Perawatan rambut</option><option>Perawatan kecantikan / wajah</option><option>Tampil untuk acara</option><option>Lainnya / tanya dulu</option></select></div>
+<div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" required></div>
+<div><label for="jam">Jam</label><input id="jam" type="time" min="09:00" max="17:00" required></div>
+<div class="full"><label for="catatan">Catatan</label><textarea id="catatan" rows="3" placeholder="Contoh: mau potong rambut, atau tanya harga dulu"></textarea></div>
+<button class="btn" type="submit">Kirim Booking ke WhatsApp</button>
+</form></div></section>
+
+<footer><div class="wrap">
+<p><b>Ariska Salon</b> · Jl. Raya Sindangkerta, Bandung Barat · 0831-1402-1004</p>
+<p style="margin-top:10px">Designed &amp; Developed by <a href="https://raharjatech.biz.id">Raharja Tech</a></p>
+</div></footer>
+<a class="wa" href="https://wa.me/6283114021004?text=Halo%20Ariska%20Salon%2C%20saya%20mau%20tanya%20layanan%20dan%20booking." target="_blank" rel="noopener">Chat WhatsApp</a>
+<script>
+document.getElementById('book').addEventListener('submit',function(e){e.preventDefault();
+var n=document.getElementById('nama').value.trim(),l=document.getElementById('layanan').value,t=document.getElementById('tanggal').value,j=document.getElementById('jam').value,c=document.getElementById('catatan').value.trim();
+var msg='Halo Ariska Salon, saya mau booking.\nNama: '+n+'\nLayanan: '+l+'\nTanggal: '+t+'\nJam: '+j+(c?'\nCatatan: '+c:'');
+window.open('https://wa.me/6283114021004?text='+encodeURIComponent(msg),'_blank');});
+</script></body></html>
