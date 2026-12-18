@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meypril Homespa Beauty's Bandung — Home Spa & Perawatan Kecantikan</title>
+<meta name="description" content="Meypril Homespa Beauty's di Jl. Mekarsari No.2, Bandung. Home spa dan perawatan kecantikan, reservasi WhatsApp 0851-9969-0054.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#33202a;--pine:#8a3b5c;--sage:#c98aa5;--mint:#f7e8ee;--cream:#fdf8f6;--gold:#b58a4a;--muted:#7d6871;--line:#ecdde3}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:Outfit,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.65;font-size:16.5px}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}.demo{background:var(--ink);color:#cfe3d4;text-align:center;padding:9px 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+header{position:sticky;top:0;z-index:20;background:rgba(250,247,240,.96);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;max-width:1120px;margin:auto}
+.brand{text-decoration:none;color:inherit;line-height:1}.brand b{font-family:Fraunces,serif;font-size:30px;font-weight:650}.brand em{color:var(--pine);font-style:italic}.brand small{display:block;letter-spacing:.3em;text-transform:uppercase;font-size:9.5px;margin-top:5px;color:var(--muted)}
+.menu{display:flex;gap:24px}.menu a{color:var(--muted);text-decoration:none;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase}
+.btn{display:inline-block;text-decoration:none;border:1px solid var(--pine);background:var(--pine);color:#fff;padding:13px 24px;border-radius:999px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--pine)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#2b1620 0%,#5c2740 55%,#8a3b5c 100%);color:#fdf3f6}
+.hero:before{content:"";position:absolute;width:560px;height:560px;border:1px solid rgba(247,232,238,.25);border-radius:50%;right:-180px;top:-220px}
+.hero:after{content:"";position:absolute;width:380px;height:380px;border:1px solid rgba(247,232,238,.18);border-radius:50%;right:-60px;top:-120px}
+.hero .wrap{position:relative;z-index:2;padding:84px 24px 76px}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:#eec9d7}
+h1{font-family:Fraunces,serif;font-size:clamp(44px,7vw,76px);line-height:1.05;font-weight:650;margin:16px 0}
+h1 em{color:#f0b9cd}
+.hero p{max-width:640px;color:#f6dde7;font-size:18px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.hero .btn{background:#fdf3f6;color:var(--pine);border-color:#fdf3f6}.hero .btn.ghost{background:transparent;color:#fdf3f6;border-color:rgba(253,243,246,.6)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.fact{border:1px solid rgba(247,232,238,.3);border-radius:16px;padding:18px;background:rgba(255,255,255,.05)}
+.fact b{display:block;font-family:Fraunces,serif;font-size:21px}.fact span{color:#eec9d7;font-size:14px}
+section{padding:72px 0}h2{font-family:Fraunces,serif;font-size:clamp(30px,4.5vw,44px);line-height:1.15;margin-bottom:14px}h2 em{color:var(--pine)}
+.lead{color:var(--muted);max-width:680px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.card .no{font-family:Fraunces,serif;color:var(--gold);font-size:15px;letter-spacing:.2em}
+.card h3{font-family:Fraunces,serif;font-size:23px;margin:8px 0}.card p{color:var(--muted);font-size:15.5px}
+.note{margin-top:22px;background:var(--mint);border:1px solid var(--line);border-radius:16px;padding:18px 22px;color:#6b3049}
+.spa-photo{max-width:560px;margin:28px auto 0}.spa-photo img{width:100%;height:auto;display:block;border-radius:20px;border:1px solid var(--line)}
+.spa-photo figcaption{color:var(--muted);font-size:13.5px;text-align:center;margin-top:10px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+iframe.map{width:100%;height:360px;border:0;border-radius:20px}
+.hours{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.hours table{width:100%;border-collapse:collapse}.hours td{padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted)}.hours td:last-child{text-align:right;color:var(--ink);font-weight:600}.hours tr:last-child td{border-bottom:0}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:14px}
+.faq summary{font-weight:600;cursor:pointer}.faq p{color:var(--muted);margin-top:8px}
+.booking{background:var(--ink);color:#fdf3f6}.booking .lead{color:#e8c3d2}
+form{background:#fff;color:var(--ink);border-radius:22px;padding:28px;margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+.full{grid-column:1/-1}form button{grid-column:1/-1;border:0;cursor:pointer;font:inherit}
+footer{padding:44px 0 110px;text-align:center;color:var(--muted);font-size:14px}footer a{color:var(--pine)}
+.wa{position:fixed;right:20px;bottom:20px;z-index:30;background:#1faa55;color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+@media(max-width:820px){.menu{display:none}.facts,.cards,.split{grid-template-columns:1fr}form{grid-template-columns:1fr}.hero .wrap{padding:60px 24px}}
+</style></head><body>
+<div class="demo">Demo Preview — contoh tampilan website</div>
+<header><div class="nav"><a class="brand" href="#"><b>Meypril <em>Homespa Beauty's</em></b><small>Home Spa · Beauty · Bandung</small></a>
+<nav class="menu"><a href="#layanan">Layanan</a><a href="#lokasi">Lokasi</a><a href="#booking">Booking</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+<p class="eyebrow">Home Spa & Beauty · Bandung</p>
+<h1>Me time cantik, <em>tanpa ribet</em></h1>
+<p>Meypril Homespa Beauty's adalah salon kecantikan home spa di Jl. Mekarsari No.2, Bandung. Reservasi lewat WhatsApp, sampaikan perawatan yang kamu mau, dan jadwalmu dikonfirmasi admin.</p>
+<div class="cta"><a class="btn" href="#booking">Reservasi via WhatsApp</a><a class="btn ghost" href="#layanan">Lihat Layanan</a></div>
+<div class="facts">
+<div class="fact"><b>Jl. Mekarsari No.2</b><span>Bandung, Jawa Barat 40283</span></div>
+<div class="fact"><b>Home Spa Beauty</b><span>Perawatan kecantikan & relaksasi</span></div>
+<div class="fact"><b>0851-9969-0054</b><span>Reservasi WhatsApp</span></div>
+</div></div></div>
+
+<section id="layanan"><div class="wrap">
+<p class="eyebrow" style="color:var(--pine)">Layanan</p>
+<h2>Perawatan untuk <em>wajah & badan</em></h2>
+<p class="lead">Pilih perawatan yang kamu butuhkan, atau tanya dulu lewat WhatsApp untuk menu lengkap, harga terbaru, dan jadwal yang kosong.</p>
+<div class="cards">
+<div class="card"><p class="no">01</p><h3>Home Spa & Relaksasi</h3><p>Perawatan spa untuk melepas capek dan membuat badan terasa lebih ringan dan segar kembali.</p></div>
+<div class="card"><p class="no">02</p><h3>Perawatan Kecantikan</h3><p>Beauty treatment untuk menunjang penampilan dan rasa percaya diri, disesuaikan kebutuhan kulitmu.</p></div>
+<div class="card"><p class="no">03</p><h3>Tanya Menu Lengkap</h3><p>Menu, paket, dan harga terbaru bisa ditanyakan langsung ke WhatsApp 0851-9969-0054 sebelum reservasi.</p></div>
+</div>
+<div class="note">Harga dan jam layanan terbaru bisa ditanyakan langsung ke WhatsApp <b>0851-9969-0054</b>. Sampaikan juga bila ada kondisi kulit atau kesehatan khusus sebelum perawatan.</div>
+</div></section>
+
+<section id="lokasi" style="background:#fff"><div class="wrap">
+<p class="eyebrow" style="color:var(--pine)">Lokasi</p>
+<h2>Di Jl. Mekarsari, <em>Bandung</em></h2>
+<p class="lead" style="margin-bottom:28px">Meypril Homespa Beauty's berada di Jl. Mekarsari No.2, Bandung, Jawa Barat 40283. Untuk layanan panggilan ke rumah dan area jangkauannya, konfirmasi dulu lewat WhatsApp ya.</p>
+<div class="split">
+<div class="hours"><h3 style="font-family:Fraunces,serif;font-size:22px;margin-bottom:10px">Reservasi</h3>
+<table>
+<tr><td>WhatsApp</td><td>0851-9969-0054</td></tr>
+<tr><td>Alamat</td><td>Jl. Mekarsari No.2</td></tr>
+<tr><td>Kota</td><td>Bandung 40283</td></tr>
+<tr><td>Jam layanan</td><td>Tanya admin</td></tr>
+</table>
+<p style="color:var(--muted);font-size:14px;margin-top:12px">Reservasi lebih awal disarankan supaya jadwal perawatanmu tidak bentrok.</p></div>
+<div>
+<iframe class="map" loading="lazy" title="Peta Meypril Homespa Beauty Bandung" src="https://www.google.com/maps?q=-6.92544136,107.65408975&z=15&output=embed"></iframe>
+<p style="margin-top:16px"><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=-6.92544136,107.65408975" target="_blank" rel="noopener">Rute ke Lokasi</a></p>
+</div></div>
+</div></section>
+
+<section class="faq" style="padding-top:0"><div class="wrap">
+<p class="eyebrow" style="color:var(--pine)">Tanya Jawab</p><h2>Yang sering <em>ditanyakan</em></h2>
+<details><summary>Bagaimana cara reservasi?</summary><p>Isi form booking di halaman ini atau chat WhatsApp 0851-9969-0054. Sebutkan perawatan, tanggal, dan jam yang kamu mau, admin konfirmasi jadwalnya.</p></details>
+<details><summary>Bisa panggilan ke rumah?</summary><p>Tanyakan langsung ke admin lewat WhatsApp untuk ketersediaan layanan panggilan dan area jangkauannya, sekalian tulis alamatmu di form booking.</p></details>
+<details><summary>Menu dan harganya apa saja?</summary><p>Menu lengkap dan harga terbaru bisa ditanyakan ke WhatsApp, supaya kamu dapat info yang paling update sebelum reservasi.</p></details>
+<details><summary>Lokasinya di mana?</summary><p>Jl. Mekarsari No.2, Bandung, Jawa Barat 40283. Titik petanya ada di bagian lokasi halaman ini.</p></details>
+</div></section>
+
+<section id="booking" class="booking"><div class="wrap">
+<p class="eyebrow">Reservasi</p><h2>Jadwalkan me time-mu <em style="color:#f0b9cd">hari ini</em></h2>
+<p class="lead">Isi form singkat ini, pesannya langsung terkirim rapi ke WhatsApp Meypril Homespa Beauty's. Jadwal dikonfirmasi admin lewat chat.</p>
+<form id="book">
+<div><label for="nama">Nama</label><input id="nama" required placeholder="Nama kamu"></div>
+<div><label for="layanan">Layanan</label><select id="layanan"><option>Home Spa & Relaksasi</option><option>Perawatan Kecantikan</option><option>Paket / tanya menu lengkap</option><option>Lainnya / tanya dulu</option></select></div>
+<div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" required></div>
+<div><label for="jam">Jam</label><input id="jam" type="time" required></div>
+<div class="full"><label for="alamat">Alamat Panggilan (bila home service)</label><input id="alamat" placeholder="Alamat lengkap + patokan, kosongkan bila datang ke lokasi"></div>
+<div class="full"><label for="catatan">Catatan</label><textarea id="catatan" rows="3" placeholder="Contoh: mau tanya menu dan harga terbaru"></textarea></div>
+<button class="btn" type="submit">Kirim Reservasi ke WhatsApp</button>
+</form></div></section>
+
+<footer><div class="wrap">
+<p><b>Meypril Homespa Beauty's</b> · Jl. Mekarsari No.2, Bandung 40283 · 0851-9969-0054</p>
+<p style="margin-top:10px">Designed &amp; Developed by <a href="https://raharjatech.biz.id">Raharja Tech</a></p>
+</div></footer>
+<a class="wa" href="https://wa.me/6285199690054?text=Halo%20Meypril%20Homespa%20Beauty%27s%2C%20saya%20mau%20tanya%20layanan%20home%20spa." target="_blank" rel="noopener">Chat WhatsApp</a>
+<script>
+document.getElementById('book').addEventListener('submit',function(e){e.preventDefault();
+var n=document.getElementById('nama').value.trim(),l=document.getElementById('layanan').value,t=document.getElementById('tanggal').value,j=document.getElementById('jam').value,a=document.getElementById('alamat').value.trim(),c=document.getElementById('catatan').value.trim();
+var msg="Halo Meypril Homespa Beauty's, saya mau reservasi.\nNama: "+n+"\nLayanan: "+l+"\nTanggal: "+t+"\nJam: "+j+(a?"\nAlamat panggilan: "+a:"")+(c?"\nCatatan: "+c:"");
+window.open('https://wa.me/6285199690054?text='+encodeURIComponent(msg),'_blank');});
+</script></body></html>
