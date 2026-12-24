@@ -1,1 +1,0 @@
-# Goodwill Haircut & Shave demo
